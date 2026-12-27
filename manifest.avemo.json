@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "1",
+  "slug": "fal-studio-gateway",
+  "version": "1.0.0",
+  "name": "fal.ai Studio Gateway",
+  "summary": "Production MCP gateway for fal.ai generative video, image, audio, avatar, vector, and LoRA workflows with USD budget guards, auto local-file CDN upload, batched async queue tracking, and SSRF-safe media downloads.",
+  "description": "Production Avemo MCP gateway for **fal.ai** generative media inference across 2026 SOTA video, image, audio, avatar, vector, and LoRA training models.\n\n### Zero-Secret Discovery + Guarded Inference\nWorks out-of-the-box with **zero required secrets** for curated model discovery, offline OpenAPI/parameter inspection, USD cost estimation, and local ledger/job tracking. Supply `FAL_KEY` to unlock live `/v1/models` catalog & pricing lookups, fal CDN uploads, synchronous & batched async queue execution, and billing usage reconciliation.\n\n### Core Capabilities\n- **Pre-Run USD Budget Guards**: Automatically estimates cost and enforces `maxCallUsd` (default `$5.00`) and `dailyBudgetUsd` (default `$25.00`) before calling fal.ai inference or submitting async batches (unless `override_budget: true` is explicitly passed).\n- **Auto Local-File CDN Upload**: Automatically detects local file paths inside top-level or nested `*_url`, `image`, `audio`, and `video` input fields, uploads them via `fal_client.upload_file`, and injects the fal CDN URLs.\n- **Persistent Queue & Spend Ledger**: Persists async job handles (`request_id`, `status_url`, `response_url`, `cancel_url`) in `stateDir/jobs.json` and spend/latency history in `stateDir/ledger.jsonl`.\n- **Strict Security**: Scrubs `FAL_KEY` from all responses, exceptions, tracebacks, and local state files; blocks SSRF targets (loopback, RFC1918 private, link-local, metadata IPs, non-HTTP schemes) on all URL downloads and redirects with atomic `.part` writes.\n\n### All 11 Production Tools\n1. `fal_doctor` — Inspect runtime versions, key configuration presence (never returning keys), dirs, budget caps, daily spend, tracked jobs, and curated catalog size.\n2. `fal_search_models` — Search live fal.ai models (`/v1/models`) with automatic curated 2026 SOTA fallback.\n3. `fal_model_schema` — Fetch OpenAPI 3.0 input/output schema summary + unit pricing (with curated offline fallback).\n4. `fal_estimate_cost` — Estimate USD cost for 1+ planned calls and check `maxCallUsd` / `dailyBudgetUsd` guards.\n5. `fal_upload_file` — Upload a local file or SSRF-checked `http(s)://` URL to fal CDN via `fal_client.upload_file`.\n6. `fal_run` — Execute any fal endpoint synchronously with auto-upload, budget guard, atomic media download, and ledger logging.\n7. `fal_submit_job` — Submit 1 async job or a batch of up to 8 jobs to `queue.fal.run` with persistent handle tracking.\n8. `fal_list_jobs` — List tracked jobs with filters and optional live refresh of active jobs.\n9. `fal_job_status` — Inspect a job by `request_id`; when `COMPLETED`, fetch result, download outputs, and update local state.\n10. `fal_job_cancel` — Cancel an active job via `PUT {cancel_url}` and update local job status.\n11. `fal_usage_summary` — Reconcile official `/v1/models/usage` (gracefully degrading on 401/403) with local `ledger.jsonl` analytics.",
+  "category": "automation",
+  "tags": [
+    "fal",
+    "fal-ai",
+    "generative-ai",
+    "video",
+    "image",
+    "audio",
+    "avatar",
+    "vector",
+    "lora",
+    "budget-guard",
+    "mcp"
+  ],
+  "homepageUrl": "https://github.com/juliusyolo/fal-studio-gateway-mcp",
+  "docsUrl": "https://github.com/juliusyolo/fal-studio-gateway-mcp#readme",
+  "driver": {
+    "kind": "mcp",
+    "transport": "stdio",
+    "command": "uvx",
+    "timeoutMs": 300000,
+    "args": [
+      "--quiet",
+      "--from",
+      "git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0",
+      "fal-studio-gateway-mcp"
+    ],
+    "env": {
+      "FAL_KEY": "{{secret.falKey}}",
+      "FAL_GATEWAY_OUTPUT_DIR": "{{config.outputDir}}",
+      "FAL_GATEWAY_STATE_DIR": "{{config.stateDir}}",
+      "FAL_GATEWAY_MAX_CALL_USD": "{{config.maxCallUsd}}",
+      "FAL_GATEWAY_DAILY_BUDGET_USD": "{{config.dailyBudgetUsd}}",
+      "FAL_GATEWAY_DEFAULT_TIMEOUT_SEC": "{{config.defaultTimeoutSec}}"
+    }
+  },
+  "configSchema": {
+    "outputDir": {
+      "label": "Output Directory",
+      "description": "Default local directory where generated output media files are downloaded.",
+      "type": "string",
+      "required": false,
+      "defaultValue": "~/fal-studio-outputs"
+    },
+    "stateDir": {
+      "label": "State & Ledger Directory",
+      "description": "Local directory where persistent async job handles (jobs.json) and spend history (ledger.jsonl) are stored.",
+      "type": "string",
+      "required": false,
+      "defaultValue": "~/.fal-studio-gateway"
+    },
+    "maxCallUsd": {
+      "label": "Max Spend Per Call (USD)",
+      "description": "Pre-run budget guard ceiling in USD for a single inference call or batch submission unless override_budget=true is passed.",
+      "type": "number",
+      "required": false,
+      "defaultValue": 5.0
+    },
+    "dailyBudgetUsd": {
+      "label": "Daily Spend Budget (USD)",
+      "description": "Daily UTC cumulative spend limit in USD tracked via local ledger before blocking new inference calls.",
+      "type": "number",
+      "required": false,
+      "defaultValue": 25.0
+    },
+    "defaultTimeoutSec": {
+      "label": "Default Timeout (Seconds)",
+      "description": "Default timeout in seconds for synchronous fal_run polling and HTTP requests.",
+      "type": "number",
+      "required": false,
+      "defaultValue": 300
+    }
+  },
+  "secretsSchema": {
+    "falKey": {
+      "label": "fal.ai API Key",
+      "description": "fal.ai API key (key_id:key_secret) injected via server proxy; never logged or exposed. Optional for read-only catalog inspection & offline estimation, required for inference/uploads.",
+      "required": false
+    }
+  },
+  "actions": [
+    {
+      "name": "fal_doctor",
+      "description": "Inspect Python/httpx/fal_client versions, fal_key_configured boolean (never exposing keys), output/state directories, budget caps, today's spend, remaining daily USD budget, tracked jobs count, and curated catalog size.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_search_models",
+      "description": "Search fal.ai models via GET /v1/models when FAL_KEY is configured, gracefully falling back to a rich built-in curated catalog of 2026 SOTA video, image, audio, avatar, vector, and training models when offline or unauthenticated.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": { "type": "string" },
+          "category": { "type": "string" },
+          "endpoint_id": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "cursor": { "type": "string" },
+          "include_curated_fallback": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_model_schema",
+      "description": "Fetch OpenAPI 3.0 input/output schema and live unit pricing for a fal.ai endpoint_id, extracting a simplified input_fields summary and unit price with graceful curated fallback when unauthenticated.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "endpoint_id": { "type": "string", "minLength": 1 }
+        },
+        "required": ["endpoint_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_estimate_cost",
+      "description": "Estimate USD cost for 1 or more planned fal.ai calls using the live pricing API (when authenticated) or built-in curated unit-rate table, returning per-item breakdowns and budget cap checks.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "endpoint_id": { "type": "string", "minLength": 1 },
+                "quantity": { "type": "number", "minimum": 0 },
+                "duration_sec": { "type": "number", "minimum": 0 },
+                "num_images": { "type": "integer", "minimum": 1 },
+                "megapixels": { "type": "number", "minimum": 0 },
+                "characters": { "type": "integer", "minimum": 0 }
+              },
+              "required": ["endpoint_id"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_upload_file",
+      "description": "Upload a local file or SSRF-checked public http(s):// URL to fal CDN via fal_client.upload_file, returning the CDN url, filename, size_bytes, content_type, and sha256.",
+      "risk": "write",
+      "timeoutMs": 180000,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "content_type": { "type": "string" },
+          "filename": { "type": "string" }
+        },
+        "required": ["source"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_run",
+      "description": "Run any fal.ai endpoint_id synchronously (via queue submit + poll or fast direct fal.run) with auto local-file upload, pre-run USD budget guard, persistent ledger recording, and optional SSRF-safe atomic output media download.",
+      "risk": "write",
+      "timeoutMs": 300000,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "endpoint_id": { "type": "string", "minLength": 1 },
+          "input": { "type": "object", "additionalProperties": true },
+          "auto_upload_local_files": { "type": "boolean" },
+          "download_outputs": { "type": "boolean" },
+          "output_dir": { "type": "string" },
+          "sync_mode": { "type": "boolean" },
+          "timeout_sec": { "type": "number", "minimum": 5, "maximum": 1800 },
+          "poll_interval_sec": { "type": "number", "minimum": 0.2, "maximum": 30 },
+          "override_budget": { "type": "boolean" },
+          "label": { "type": "string" }
+        },
+        "required": ["endpoint_id", "input"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_submit_job",
+      "description": "Submit 1 async job or a batch of up to 8 jobs to queue.fal.run with auto local-file upload and pre-run USD budget guard, persisting full job handles to state_dir/jobs.json.",
+      "risk": "write",
+      "timeoutMs": 120000,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "endpoint_id": { "type": "string", "minLength": 1 },
+          "input": { "type": "object", "additionalProperties": true },
+          "batch": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "endpoint_id": { "type": "string", "minLength": 1 },
+                "input": { "type": "object", "additionalProperties": true },
+                "label": { "type": "string" },
+                "webhook_url": { "type": "string" }
+              },
+              "required": ["endpoint_id", "input"],
+              "additionalProperties": false
+            }
+          },
+          "auto_upload_local_files": { "type": "boolean" },
+          "override_budget": { "type": "boolean" },
+          "label": { "type": "string" },
+          "webhook_url": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_list_jobs",
+      "description": "List tracked jobs from state_dir/jobs.json with optional status/endpoint_id filters, limit, and optional live refresh_active polling against status_url.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["IN_QUEUE", "IN_PROGRESS", "COMPLETED", "FAILED", "CANCELLED"]
+          },
+          "endpoint_id": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 500 },
+          "refresh_active": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_job_status",
+      "description": "Inspect a fal.ai queue job by request_id; when COMPLETED, fetches the result from response_url, optionally downloads output media atomically with SSRF protection, and updates jobs.json and ledger.jsonl.",
+      "risk": "read",
+      "timeoutMs": 120000,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request_id": { "type": "string", "minLength": 1 },
+          "endpoint_id": { "type": "string" },
+          "download_outputs": { "type": "boolean" },
+          "output_dir": { "type": "string" },
+          "include_logs": { "type": "boolean" }
+        },
+        "required": ["request_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_job_cancel",
+      "description": "Cancel an active fal.ai queue job via PUT {cancel_url} (using stored or constructed cancel_url) and update local job tracking status to CANCELLED.",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request_id": { "type": "string", "minLength": 1 },
+          "endpoint_id": { "type": "string" }
+        },
+        "required": ["request_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fal_usage_summary",
+      "description": "Combine official fal.ai GET /v1/models/usage billing data (gracefully degrading with a note on 401/403 non-admin keys) with local ledger.jsonl records to report total_usd, today_spent_usd, remaining_daily_usd, per-endpoint breakdown, daily_series, and recent_runs.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": { "type": "integer", "minimum": 1, "maximum": 365 },
+          "endpoint_id": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
