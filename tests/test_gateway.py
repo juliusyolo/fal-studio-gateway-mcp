@@ -76,6 +76,9 @@ REQUIRED_CURATED_ENDPOINTS = {
     "fal-ai/kling-video/v3/standard/image-to-video",
     "bytedance/seedance-2.0/fast/text-to-video",
     "bytedance/seedance-2.0/us/image-to-video",
+    "sand-ai/magi-2/text-to-video",
+    "sand-ai/magi-2/image-to-video",
+    "sand-ai/magi-2/reference-to-video",
     "fal-ai/flux-2-pro",
     "fal-ai/flux-2-pro/edit",
     "fal-ai/flux-2/turbo",
@@ -164,7 +167,7 @@ def test_manifest_schema_and_mcp_parity() -> None:
 
     assert manifest["schemaVersion"] == "1"
     assert manifest["slug"] == "fal-studio-gateway"
-    assert manifest["version"] == __version__ == "1.0.0"
+    assert manifest["version"] == __version__ == "1.0.1"
     assert manifest["name"] == "fal.ai Studio Gateway"
     assert manifest["category"] == "automation"
     assert manifest["homepageUrl"] == "https://github.com/juliusyolo/fal-studio-gateway-mcp"
@@ -178,7 +181,7 @@ def test_manifest_schema_and_mcp_parity() -> None:
     assert driver["args"] == [
         "--quiet",
         "--from",
-        "git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0",
+        "git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1",
         "fal-studio-gateway-mcp",
     ]
     assert driver["env"] == {
@@ -317,10 +320,10 @@ def test_curated_catalog_completeness_and_offline_search(tmp_path: Path) -> None
     all_res = gw.search_models(limit=50)
     assert all_res["ok"] is True
     assert all_res["source"] == "curated"
-    assert all_res["count"] >= 21
+    assert all_res["count"] >= 24
 
     vid_res = gw.search_models(category="text-to-video")
-    assert vid_res["count"] >= 4
+    assert vid_res["count"] >= 5
     assert all(m["category"] == "text-to-video" for m in vid_res["models"])
 
     q_res = gw.search_models(q="kontext")
@@ -1003,7 +1006,7 @@ def test_stdio_mcp_full_handshake_and_calls(tmp_path: Path) -> None:
     doc = json.loads(by_id[4]["result"]["content"][0]["text"])
     assert by_id[4]["result"]["isError"] is False
     assert doc["ok"] is True
-    assert doc["curated_catalog_size"] >= 21
+    assert doc["curated_catalog_size"] >= 24
 
     avatars = json.loads(by_id[5]["result"]["content"][0]["text"])
     assert avatars["ok"] is True
@@ -1138,4 +1141,123 @@ def test_remote_search_500_fallback_401_usage_and_mcp_budget_error(tmp_path: Pat
     assert br["budget_blocked"] is True
     assert br["would_exceed_call_cap"] is True
     assert secret_key not in json.dumps(br)
+
+
+def test_magi2_curated_models_pricing_and_auto_upload(tmp_path: Path) -> None:
+    """Verify Sand AI MAGI-2 T2V/I2V/R2V catalog entries, integer duration pricing, and multi-ref auto-upload."""
+    gw_offline = FalStudioGateway(_make_config(tmp_path, fal_key=None))
+    res = gw_offline.search_models(q="magi-2")
+    assert res["ok"] is True
+    assert res["source"] == "curated"
+    found_ids = {m["endpoint_id"] for m in res["models"]}
+    assert found_ids == {
+        "sand-ai/magi-2/text-to-video",
+        "sand-ai/magi-2/image-to-video",
+        "sand-ai/magi-2/reference-to-video",
+    }
+
+    # Verify curated OpenAPI-like field summary & $0.10/s pricing
+    r2v_schema = gw_offline.model_schema("sand-ai/magi-2/reference-to-video")
+    assert r2v_schema["ok"] is True
+    assert r2v_schema["pricing"]["unit_price"] == pytest.approx(0.10, rel=1e-4)
+    assert r2v_schema["pricing"]["unit"] == "second"
+    field_by_name = {f["name"]: f for f in r2v_schema["input_fields"]}
+    assert field_by_name["duration"]["type"] == "integer"
+    assert field_by_name["duration"]["minimum"] == 4
+    assert field_by_name["duration"]["maximum"] == 30
+    assert field_by_name["generate_audio"]["default"] is True
+    assert "reference_image_urls" in field_by_name
+    assert "reference_video_urls" in field_by_name
+    assert "reference_audio_urls" in field_by_name
+
+    # Verify 5s ($0.50), 10s ($1.00), and 30s ($3.00) pricing
+    est = gw_offline.estimate_cost(
+        items=[
+            {"endpoint_id": "sand-ai/magi-2/text-to-video", "duration_sec": 5},
+            {"endpoint_id": "sand-ai/magi-2/image-to-video", "duration_sec": 10},
+            {"endpoint_id": "sand-ai/magi-2/reference-to-video", "duration_sec": 30},
+        ]
+    )
+    assert est["ok"] is True
+    assert est["items"][0]["estimated_usd"] == pytest.approx(0.50, rel=1e-4)
+    assert est["items"][1]["estimated_usd"] == pytest.approx(1.00, rel=1e-4)
+    assert est["items"][2]["estimated_usd"] == pytest.approx(3.00, rel=1e-4)
+    assert est["total_estimated_usd"] == pytest.approx(4.50, rel=1e-4)
+
+    # Verify auto-upload on last_image_url, reference_image_urls, reference_video_urls, reference_audio_urls
+    # and integer duration inference during fal_submit_job
+    start_img = tmp_path / "start.png"
+    end_img = tmp_path / "end.png"
+    ref_vid = tmp_path / "motion.mp4"
+    ref_aud = tmp_path / "voice.wav"
+    for f in (start_img, end_img, ref_vid, ref_aud):
+        f.write_bytes(b"MAGI2-TEST-BYTES")
+
+    submitted_bodies: List[Dict[str, Any]] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.fal.ai":
+            return httpx.Response(404)
+        if request.url.host == "queue.fal.run" and request.method == "POST":
+            body = json.loads(request.content.decode("utf-8"))
+            submitted_bodies.append({"path": request.url.path, "body": body})
+            rid = f"req_magi2_{len(submitted_bodies)}"
+            ep = request.url.path.strip("/")
+            return httpx.Response(
+                200,
+                json={
+                    "request_id": rid,
+                    "status": "IN_QUEUE",
+                    "status_url": f"https://queue.fal.run/{ep}/requests/{rid}/status",
+                    "response_url": f"https://queue.fal.run/{ep}/requests/{rid}",
+                    "cancel_url": f"https://queue.fal.run/{ep}/requests/{rid}/cancel",
+                },
+            )
+        return httpx.Response(404)
+
+    cfg = _make_config(tmp_path, fal_key="id_magi2:sec_magi2_999")
+    gw = FalStudioGateway(cfg, client=FalAPIClient(cfg, transport=httpx.MockTransport(_handler)))
+
+    def _fake_upload(path: str) -> str:
+        return f"https://v3.fal.media/uploads/{Path(path).name}"
+
+    with mock.patch("fal_client.upload_file", side_effect=_fake_upload):
+        sub = gw.submit_job(
+            batch=[
+                {
+                    "endpoint_id": "sand-ai/magi-2/image-to-video",
+                    "input": {
+                        "prompt": "Slow macro dolly with ocean surf audio",
+                        "image_url": str(start_img),
+                        "last_image_url": str(end_img),
+                        "duration": 8,
+                        "generate_audio": True,
+                    },
+                },
+                {
+                    "endpoint_id": "sand-ai/magi-2/reference-to-video",
+                    "input": {
+                        "prompt": "@Image1 walks forward with camera style from @Video1",
+                        "reference_image_urls": [str(start_img)],
+                        "reference_video_urls": [str(ref_vid)],
+                        "reference_audio_urls": [str(ref_aud)],
+                        "duration": 10,
+                        "generate_audio": True,
+                    },
+                },
+            ]
+        )
+
+    assert sub["ok"] is True
+    assert sub["submitted_count"] == 2
+    assert sub["total_estimated_usd"] == pytest.approx(1.80, rel=1e-4)
+    assert submitted_bodies[0]["body"]["duration"] == 8
+    assert isinstance(submitted_bodies[0]["body"]["duration"], int)
+    assert submitted_bodies[0]["body"]["image_url"] == "https://v3.fal.media/uploads/start.png"
+    assert submitted_bodies[0]["body"]["last_image_url"] == "https://v3.fal.media/uploads/end.png"
+    assert submitted_bodies[1]["body"]["duration"] == 10
+    assert submitted_bodies[1]["body"]["reference_image_urls"] == ["https://v3.fal.media/uploads/start.png"]
+    assert submitted_bodies[1]["body"]["reference_video_urls"] == ["https://v3.fal.media/uploads/motion.mp4"]
+    assert submitted_bodies[1]["body"]["reference_audio_urls"] == ["https://v3.fal.media/uploads/voice.wav"]
+
 

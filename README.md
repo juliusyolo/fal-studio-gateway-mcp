@@ -15,7 +15,7 @@ Production Avemo MCP service for **fal.ai** generative video, image, audio, avat
 | Tool | Risk | Capabilities |
 |---|---|---|
 | `fal_doctor` | `read` | Inspect runtime versions, `fal_key_configured` (never returns key), directories, budget caps, daily spend, tracked jobs, and curated catalog size |
-| `fal_search_models` | `read` | Search live fal.ai models via `/v1/models` with automatic curated 2026 SOTA fallback (Veo 3.1, Kling v4/v3, Seedance 2.0, FLUX.2 Pro/Turbo, Kontext, Recraft v3, OmniHuman, FASHN, Sync Lipsync v2, MiniMax Speech 2.8, ElevenLabs v3, FLUX LoRA training) |
+| `fal_search_models` | `read` | Search live fal.ai models via `/v1/models` with automatic curated 2026 SOTA fallback (Veo 3.1, Kling v4/v3, Seedance 2.0, Sand AI MAGI-2 1080p T2V/I2V/R2V, FLUX.2 Pro/Turbo, Kontext, Recraft v3, OmniHuman, FASHN, Sync Lipsync v2, MiniMax Speech 2.8, ElevenLabs v3, FLUX LoRA training) |
 | `fal_model_schema` | `read` | Fetch OpenAPI 3.0 input/output schema and live unit pricing for any `endpoint_id` (with curated fallback offline) |
 | `fal_estimate_cost` | `read` | Estimate USD cost across 1+ planned calls via fal pricing API or curated table, checking `maxCallUsd` and `dailyBudgetUsd` headroom |
 | `fal_upload_file` | `write` | Upload a local file or SSRF-checked public `http(s)://` URL to fal CDN via `fal_client.upload_file`, returning `url`, `filename`, `size_bytes`, `content_type`, and `sha256` |
@@ -30,12 +30,12 @@ Production Avemo MCP service for **fal.ai** generative video, image, audio, avat
 
 ```bash
 # Run MCP stdio server directly via uvx (zero local clone needed)
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0 fal-studio-gateway-mcp
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway-mcp
 
 # Or use the CLI directly
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0 fal-studio-gateway doctor
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0 fal-studio-gateway search --category text-to-video
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.0 fal-studio-gateway estimate fal-ai/veo3.1 --duration 8
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway doctor
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway search --category text-to-video
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway estimate sand-ai/magi-2/text-to-video --duration 10
 ```
 
 ## Configuration (Environment Variables)

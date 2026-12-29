@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fal-studio-gateway-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Production Avemo MCP gateway for fal.ai generative media inference: model search & OpenAPI schema inspection, pre-run USD cost estimation & daily budget guards, automatic local-file CDN upload, sync & batched async queue execution, atomic SSRF-safe media downloads, and spend/usage analytics."
 readme = "README.md"
 requires-python = ">=3.10"
