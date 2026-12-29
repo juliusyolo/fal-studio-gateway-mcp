@@ -1,0 +1,1371 @@
+{
+  "schema_version": "1",
+  "updated_at": "2026-12-29T10:45:00Z",
+  "models": [
+    {
+      "endpoint_id": "fal-ai/veo3.1",
+      "display_name": "Google Veo 3.1 (Text-to-Video)",
+      "category": "text-to-video",
+      "description": "Google's flagship 2026 cinematic text-to-video generator with synchronized native audio, realistic physics, and 1080p output.",
+      "tags": [
+        "sota-2026",
+        "native-audio",
+        "cinema",
+        "1080p",
+        "veo"
+      ],
+      "unit_price": 0.4,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 8.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Detailed scene, camera, lighting, and audio prompt."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "8s",
+          "enum": [
+            "4s",
+            "6s",
+            "8s"
+          ],
+          "description": "Generated clip duration."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p"
+          ],
+          "description": "Output video resolution."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized speech, foley, and ambience."
+        },
+        {
+          "name": "negative_prompt",
+          "type": "string",
+          "required": false,
+          "description": "Elements to avoid in generation."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional reproducibility seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/veo3.1/fast",
+      "display_name": "Google Veo 3.1 Fast (Text-to-Video)",
+      "category": "text-to-video",
+      "description": "High-throughput, cost-optimized Veo 3.1 variant for rapid storyboarding, ad iteration, and native-audio drafts.",
+      "tags": [
+        "sota-2026",
+        "fast",
+        "native-audio",
+        "veo",
+        "budget-friendly"
+      ],
+      "unit_price": 0.15,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 8.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing video action and sound."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "8s",
+          "enum": [
+            "4s",
+            "6s",
+            "8s"
+          ],
+          "description": "Generated clip duration."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p"
+          ],
+          "description": "Output video resolution."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized audio track."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/veo3.1/image-to-video",
+      "display_name": "Google Veo 3.1 (Image-to-Video)",
+      "category": "image-to-video",
+      "description": "Animate a reference keyframe into cinematic Veo 3.1 video with coherent camera movement and native audio.",
+      "tags": [
+        "sota-2026",
+        "i2v",
+        "native-audio",
+        "veo",
+        "keyframe"
+      ],
+      "unit_price": 0.4,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 8.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Motion, camera, and audio direction from the starting frame."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Starting reference image URL or local file path."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "16:9",
+            "9:16"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "8s",
+          "enum": [
+            "4s",
+            "6s",
+            "8s"
+          ],
+          "description": "Clip duration."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized audio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4/text-to-video",
+      "display_name": "Kling v4 (Text-to-Video)",
+      "category": "text-to-video",
+      "description": "Kling 4th-generation video model delivering fluid human motion, multi-shot coherence, and crisp cinematic rendering.",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "motion",
+        "cinema"
+      ],
+      "unit_price": 0.14,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene and motion prompt."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "5",
+          "enum": [
+            "5",
+            "10"
+          ],
+          "description": "Duration in seconds."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ],
+          "description": "Video aspect ratio."
+        },
+        {
+          "name": "negative_prompt",
+          "type": "string",
+          "required": false,
+          "description": "Negative prompt."
+        },
+        {
+          "name": "cfg_scale",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Prompt adherence guidance scale."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4/image-to-video",
+      "display_name": "Kling v4 (Image-to-Video)",
+      "category": "image-to-video",
+      "description": "Animate reference imagery with Kling v4's expressive character motion, camera trajectories, and end-frame control.",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "i2v",
+        "character-motion"
+      ],
+      "unit_price": 0.14,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Desired motion and camera prompt."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Start keyframe image URL or local path."
+        },
+        {
+          "name": "tail_image_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional end keyframe image URL or local path."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "5",
+          "enum": [
+            "5",
+            "10"
+          ],
+          "description": "Duration in seconds."
+        },
+        {
+          "name": "negative_prompt",
+          "type": "string",
+          "required": false,
+          "description": "Negative prompt."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/kling-video/v3/standard/image-to-video",
+      "display_name": "Kling Video v3 Standard (Image-to-Video)",
+      "category": "image-to-video",
+      "description": "Production workhorse Kling v3 Standard image-to-video model balancing strong visual fidelity with economical per-second cost.",
+      "tags": [
+        "kling",
+        "i2v",
+        "standard",
+        "budget-friendly"
+      ],
+      "unit_price": 0.08,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Motion prompt for animating the input image."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Input image URL or local file path."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "5",
+          "enum": [
+            "5",
+            "10"
+          ],
+          "description": "Clip length in seconds."
+        },
+        {
+          "name": "cfg_scale",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Classifier-free guidance scale."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "bytedance/seedance-2.0/fast/text-to-video",
+      "display_name": "ByteDance Seedance 2.0 Fast (Text-to-Video)",
+      "category": "text-to-video",
+      "description": "ByteDance Seedance 2.0 fast text-to-video engine with dynamic choreography, crisp temporal stability, and low latency.",
+      "tags": [
+        "sota-2026",
+        "seedance",
+        "fast",
+        "choreography",
+        "1080p"
+      ],
+      "unit_price": 0.09,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Video prompt."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3"
+          ],
+          "description": "Aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "5",
+          "enum": [
+            "5",
+            "10"
+          ],
+          "description": "Video duration in seconds."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "camera_fixed",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Lock camera position."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "bytedance/seedance-2.0/us/image-to-video",
+      "display_name": "ByteDance Seedance 2.0 US (Image-to-Video)",
+      "category": "image-to-video",
+      "description": "US-hosted ByteDance Seedance 2.0 image-to-video endpoint for smooth commercial product and character animation.",
+      "tags": [
+        "sota-2026",
+        "seedance",
+        "us-region",
+        "i2v"
+      ],
+      "unit_price": 0.12,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Animation prompt."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Keyframe image URL or local file path."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "5",
+          "enum": [
+            "5",
+            "10"
+          ],
+          "description": "Duration in seconds."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "sand-ai/magi-2/text-to-video",
+      "display_name": "Sand AI MAGI-2 1080p (Text-to-Video + Audio)",
+      "category": "text-to-video",
+      "description": "Sand AI's open-weight 482B MoE video foundation model on fal.ai: native 1080p cinema generation (4–30s) with synchronized 44.1kHz stereo audio, multi-shot storytelling, and strong prompt adherence.",
+      "tags": [
+        "sota-2026",
+        "magi-2",
+        "sand-ai",
+        "native-audio",
+        "1080p",
+        "open-weight"
+      ],
+      "unit_price": 0.1,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Detailed scene, camera, lighting, dialogue, and audio prompt."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 4,
+          "maximum": 30,
+          "description": "Clip duration in integer seconds (4–30)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized 44.1kHz stereo dialogue, foley, and ambience."
+        },
+        {
+          "name": "enable_prompt_expansion",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Expand prompt automatically for richer visual and audio detail."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional reproducibility seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "sand-ai/magi-2/image-to-video",
+      "display_name": "Sand AI MAGI-2 1080p (Image-to-Video + Audio)",
+      "category": "image-to-video",
+      "description": "Animate a starting keyframe (with optional end keyframe) into native 1080p cinema video up to 30s with synchronized stereo audio powered by Sand AI MAGI-2.",
+      "tags": [
+        "sota-2026",
+        "magi-2",
+        "sand-ai",
+        "i2v",
+        "native-audio",
+        "1080p"
+      ],
+      "unit_price": 0.1,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Starting reference image URL or local file path."
+        },
+        {
+          "name": "last_image_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional end keyframe image URL or local file path for first-to-last-frame transitions."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": false,
+          "description": "Motion, camera, dialogue, and sound direction from the starting frame."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 4,
+          "maximum": 30,
+          "description": "Clip duration in integer seconds (4–30)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized 44.1kHz stereo audio."
+        },
+        {
+          "name": "enable_prompt_expansion",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Expand prompt automatically for richer detail."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional reproducibility seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "sand-ai/magi-2/reference-to-video",
+      "display_name": "Sand AI MAGI-2 1080p (Reference-to-Video + Audio)",
+      "category": "image-to-video",
+      "description": "Multi-reference subject, scene, motion, and voice consistency video generator (up to 10 images, 5 videos, and 5 audio clips via @Image1/@Video1 tags) in native 1080p with synchronized audio.",
+      "tags": [
+        "sota-2026",
+        "magi-2",
+        "sand-ai",
+        "r2v",
+        "multi-reference",
+        "native-audio",
+        "1080p"
+      ],
+      "unit_price": 0.1,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Prompt referencing assets with @Image1, @Video1, or @Audio1 tags."
+        },
+        {
+          "name": "reference_image_urls",
+          "type": "array",
+          "required": false,
+          "description": "Up to 10 reference image URLs or local file paths for subject/scene consistency."
+        },
+        {
+          "name": "reference_video_urls",
+          "type": "array",
+          "required": false,
+          "description": "Up to 5 reference video URLs or local file paths for motion/camera transfer."
+        },
+        {
+          "name": "reference_audio_urls",
+          "type": "array",
+          "required": false,
+          "description": "Up to 5 reference audio URLs or local file paths for voice/sound guidance."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 4,
+          "maximum": 30,
+          "description": "Clip duration in integer seconds (4–30)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized 44.1kHz stereo audio."
+        },
+        {
+          "name": "enable_prompt_expansion",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Expand prompt automatically for richer detail."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional reproducibility seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-2-pro",
+      "display_name": "FLUX.2 Pro (Text-to-Image)",
+      "category": "text-to-image",
+      "description": "Black Forest Labs FLUX.2 Pro flagship text-to-image model with studio photorealism, sharp typography, and prompt fidelity.",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "photorealism",
+        "typography",
+        "flagship"
+      ],
+      "unit_price": 0.045,
+      "unit": "megapixel",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the image."
+        },
+        {
+          "name": "image_size",
+          "type": "string",
+          "required": false,
+          "default": "landscape_4_3",
+          "description": "Preset image size or {width, height} object."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Number of images to generate."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Image file format."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional seed."
+        },
+        {
+          "name": "safety_tolerance",
+          "type": "string",
+          "required": false,
+          "default": "2",
+          "description": "Safety filter tolerance (1-6)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-2-pro/edit",
+      "display_name": "FLUX.2 Pro Edit (Image-to-Image)",
+      "category": "image-to-image",
+      "description": "Instruction-guided multi-image editing and restyling powered by FLUX.2 Pro with strong identity preservation.",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "editing",
+        "multi-reference"
+      ],
+      "unit_price": 0.05,
+      "unit": "megapixel",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Natural-language editing instruction."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": true,
+          "description": "List of reference image URLs or local file paths."
+        },
+        {
+          "name": "image_size",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "description": "Output dimensions or 'auto'."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Output format."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-2/turbo",
+      "display_name": "FLUX.2 Turbo (Fast Text-to-Image)",
+      "category": "text-to-image",
+      "description": "Sub-second distilled FLUX.2 model ideal for rapid concept exploration, interactive UIs, and high-volume batch renders.",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "fast",
+        "low-cost",
+        "realtime"
+      ],
+      "unit_price": 0.008,
+      "unit": "megapixel",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Image prompt."
+        },
+        {
+          "name": "image_size",
+          "type": "string",
+          "required": false,
+          "default": "landscape_4_3",
+          "description": "Output image size."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Number of images."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Output format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-pro/kontext",
+      "display_name": "FLUX.1 Kontext Pro (Image-to-Image)",
+      "category": "image-to-image",
+      "description": "Contextual image editing model preserving subject character, composition, and lighting across iterative prompt edits.",
+      "tags": [
+        "flux",
+        "kontext",
+        "editing",
+        "consistency"
+      ],
+      "unit_price": 0.04,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Contextual edit instruction."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Input image URL or local file path."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "description": "Optional output aspect ratio."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Number of variants."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "description": "Output format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-pro/kontext/max",
+      "display_name": "FLUX.1 Kontext Max (High-Precision Editing)",
+      "category": "image-to-image",
+      "description": "Maximum-fidelity Kontext editor for complex typography edits, product compositing, and strict visual consistency.",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "kontext",
+        "typography",
+        "high-fidelity"
+      ],
+      "unit_price": 0.08,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "High-precision edit instruction."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Input image URL or local file path."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "description": "Optional aspect ratio."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Number of images."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "description": "Output format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/recraft/v3/text-to-image",
+      "display_name": "Recraft v3 (Design & Brand Text-to-Image)",
+      "category": "text-to-image",
+      "description": "Design-focused image model excelling at brand assets, long text layouts, clean vector-style illustrations, and UI art.",
+      "tags": [
+        "sota-2026",
+        "recraft",
+        "design",
+        "typography",
+        "brand"
+      ],
+      "unit_price": 0.04,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Design/image prompt."
+        },
+        {
+          "name": "image_size",
+          "type": "string",
+          "required": false,
+          "default": "square_hd",
+          "description": "Image dimensions or preset."
+        },
+        {
+          "name": "style",
+          "type": "string",
+          "required": false,
+          "default": "realistic_image",
+          "description": "Recraft visual style preset (e.g., realistic_image, digital_illustration, vector_illustration)."
+        },
+        {
+          "name": "colors",
+          "type": "array",
+          "required": false,
+          "description": "Optional RGB brand color palette hints."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/recraft/vectorize",
+      "display_name": "Recraft Vectorize (Raster-to-SVG)",
+      "category": "vector",
+      "description": "Convert raster logos, icons, and illustrations into crisp, editable scalable SVG vector graphics.",
+      "tags": [
+        "recraft",
+        "svg",
+        "vector",
+        "logo",
+        "design"
+      ],
+      "unit_price": 0.01,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Raster image URL or local file path to vectorize into SVG."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/bytedance/omnihuman",
+      "display_name": "ByteDance OmniHuman (Audio-Driven Full-Body Avatar)",
+      "category": "avatar",
+      "description": "Generate lifelike talking and gesturing human videos from a single portrait or full-body photo and an audio clip.",
+      "tags": [
+        "sota-2026",
+        "avatar",
+        "talking-head",
+        "full-body",
+        "lipsync"
+      ],
+      "unit_price": 0.16,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Portrait or full-body human image URL or local path."
+        },
+        {
+          "name": "audio_url",
+          "type": "string",
+          "required": true,
+          "description": "Driving speech or singing audio URL or local path."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/fashn/tryon/v1.6",
+      "display_name": "FASHN Virtual Try-On v1.6",
+      "category": "image-to-image",
+      "description": "Commercial-grade virtual garment try-on preserving pose, drape, lighting, and intricate fabric textures.",
+      "tags": [
+        "sota-2026",
+        "ecommerce",
+        "virtual-tryon",
+        "fashion"
+      ],
+      "unit_price": 0.075,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "model_image",
+          "type": "string",
+          "required": true,
+          "description": "Model/person image URL or local file path."
+        },
+        {
+          "name": "garment_image",
+          "type": "string",
+          "required": true,
+          "description": "Garment image URL or local file path."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "tops",
+            "bottoms",
+            "one-pieces"
+          ],
+          "description": "Garment category."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "default": "balanced",
+          "enum": [
+            "performance",
+            "balanced",
+            "quality"
+          ],
+          "description": "Speed vs quality mode."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/sync-lipsync/v2/pro",
+      "display_name": "Sync Lipsync v2 Pro",
+      "category": "avatar",
+      "description": "Studio-grade video lip-synchronization aligning any talking video with dubbed or translated speech audio.",
+      "tags": [
+        "sota-2026",
+        "lipsync",
+        "dubbing",
+        "avatar",
+        "video"
+      ],
+      "unit_price": 0.083,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 10.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "video_url",
+          "type": "string",
+          "required": true,
+          "description": "Source video URL or local path."
+        },
+        {
+          "name": "audio_url",
+          "type": "string",
+          "required": true,
+          "description": "Target audio track URL or local path."
+        },
+        {
+          "name": "sync_mode",
+          "type": "string",
+          "required": false,
+          "default": "cut_off",
+          "enum": [
+            "cut_off",
+            "loop",
+            "bounce",
+            "silence",
+            "remap"
+          ],
+          "description": "Duration mismatch handling mode."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/minimax/speech-2.8-hd",
+      "display_name": "MiniMax Speech 2.8 HD (TTS)",
+      "category": "audio",
+      "description": "Expressive high-definition multilingual text-to-speech with natural prosody, emotion tags, and fine pitch/speed controls.",
+      "tags": [
+        "sota-2026",
+        "tts",
+        "voice",
+        "multilingual",
+        "hd-audio"
+      ],
+      "unit_price": 0.1,
+      "unit": "1000_characters",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text script to synthesize into speech."
+        },
+        {
+          "name": "voice_setting",
+          "type": "object",
+          "required": false,
+          "description": "Voice ID, speed, volume, pitch, and emotion settings."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "url",
+          "enum": [
+            "url",
+            "hex"
+          ],
+          "description": "Audio delivery format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/elevenlabs/tts/eleven-v3",
+      "display_name": "ElevenLabs Eleven v3 (Expressive TTS)",
+      "category": "audio",
+      "description": "Flagship ElevenLabs v3 expressive neural speech synthesis supporting nuanced vocal acting and inline audio direction cues.",
+      "tags": [
+        "sota-2026",
+        "elevenlabs",
+        "tts",
+        "expressive-voice"
+      ],
+      "unit_price": 0.1,
+      "unit": "1000_characters",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Text to synthesize with optional inline expression tags."
+        },
+        {
+          "name": "voice",
+          "type": "string",
+          "required": false,
+          "default": "Rachel",
+          "description": "Voice name or ID."
+        },
+        {
+          "name": "stability",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Voice stability (0.0-1.0)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/flux-lora-fast-training",
+      "display_name": "FLUX LoRA Fast Training",
+      "category": "training",
+      "description": "Fast managed LoRA fine-tuning on fal GPUs for brand styles, characters, and products from a ZIP dataset of reference images.",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "lora",
+        "fine-tuning",
+        "training"
+      ],
+      "unit_price": 0.002,
+      "unit": "step",
+      "currency": "USD",
+      "default_quantity": 1000.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "images_data_url",
+          "type": "string",
+          "required": true,
+          "description": "ZIP archive URL or local ZIP file path containing training images and optional captions."
+        },
+        {
+          "name": "trigger_word",
+          "type": "string",
+          "required": false,
+          "description": "Optional trigger token for the trained concept."
+        },
+        {
+          "name": "steps",
+          "type": "integer",
+          "required": false,
+          "default": 1000,
+          "description": "Number of training steps (typical: 500-2000)."
+        },
+        {
+          "name": "is_style",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Enable style training mode instead of subject/character training."
+        },
+        {
+          "name": "create_masks",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Use automatic segmentation masks for subject focus."
+        }
+      ]
+    }
+  ]
+}

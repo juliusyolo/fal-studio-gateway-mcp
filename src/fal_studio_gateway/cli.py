@@ -38,6 +38,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_search.add_argument("--limit", type=int, default=25)
     p_search.add_argument("--cursor", default=None)
     p_search.add_argument("--no-fallback", action="store_true")
+    p_search.add_argument("--refresh-registry", action="store_true")
 
     p_schema = sub.add_parser("schema", help="Inspect OpenAPI 3.0 schema & unit pricing for an endpoint_id")
     p_schema.add_argument("endpoint_id")
@@ -59,6 +60,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_run.add_argument("endpoint_id")
     p_run.add_argument("--input", required=True, help="JSON object string or @file.json")
     p_run.add_argument("--no-auto-upload", action="store_true")
+    p_run.add_argument("--no-adapt-schema", action="store_true")
     p_run.add_argument("--no-download", action="store_true")
     p_run.add_argument("--output-dir", default=None)
     p_run.add_argument("--sync-mode", action="store_true")
@@ -71,6 +73,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_sub.add_argument("endpoint_id")
     p_sub.add_argument("--input", required=True, help="JSON object string or @file.json")
     p_sub.add_argument("--no-auto-upload", action="store_true")
+    p_sub.add_argument("--no-adapt-schema", action="store_true")
     p_sub.add_argument("--override-budget", action="store_true")
     p_sub.add_argument("--label", default=None)
     p_sub.add_argument("--webhook-url", default=None)
@@ -111,6 +114,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 limit=args.limit,
                 cursor=args.cursor,
                 include_curated_fallback=not args.no_fallback,
+                refresh_registry=args.refresh_registry,
             )
         elif args.cmd == "schema":
             res = gw.model_schema(endpoint_id=args.endpoint_id)
@@ -139,6 +143,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 endpoint_id=args.endpoint_id,
                 input_payload=inp,
                 auto_upload_local_files=not args.no_auto_upload,
+                adapt_input_to_schema=not args.no_adapt_schema,
                 download_outputs=not args.no_download,
                 output_dir=args.output_dir,
                 sync_mode=args.sync_mode,
@@ -153,6 +158,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 endpoint_id=args.endpoint_id,
                 input_payload=inp,
                 auto_upload_local_files=not args.no_auto_upload,
+                adapt_input_to_schema=not args.no_adapt_schema,
                 override_budget=args.override_budget,
                 label=args.label,
                 webhook_url=args.webhook_url,

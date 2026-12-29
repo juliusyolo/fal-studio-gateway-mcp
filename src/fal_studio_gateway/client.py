@@ -615,3 +615,49 @@ class FalAPIClient:
             transport=self._download_transport,
             fal_key=self.config.fal_key,
         )
+
+    def fetch_public_json(self, url: str, *, timeout_sec: float = 10.0) -> Any:
+        """Fetch a public JSON document (e.g., remote curated registry) with strict SSRF checks and no FAL_KEY header."""
+        target_url = validate_url_ssrf(url, allow_private_urls=self.config.allow_private_urls)
+        headers = {
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+        }
+        timeout = httpx.Timeout(connect=10.0, read=timeout_sec, write=timeout_sec, pool=10.0)
+        client_kwargs: Dict[str, Any] = {
+            "http2": False,
+            "follow_redirects": False,
+            "timeout": timeout,
+        }
+        if self._transport is not None:
+            client_kwargs["transport"] = self._transport
+
+        current_url = target_url
+        redirects = 0
+        try:
+            with httpx.Client(**client_kwargs) as client:
+                while True:
+                    resp = client.get(current_url, headers=headers)
+                    if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                        redirects += 1
+                        if redirects > MAX_REDIRECTS:
+                            raise FalGatewayError(f"Too many redirects (>{MAX_REDIRECTS}) fetching {url}.")
+                        next_url = urljoin(current_url, resp.headers["location"])
+                        current_url = validate_url_ssrf(
+                            next_url, allow_private_urls=self.config.allow_private_urls
+                        )
+                        continue
+                    if resp.status_code >= 400:
+                        raise FalGatewayError(
+                            f"Remote JSON fetch {current_url} returned HTTP {resp.status_code}.",
+                            code="REGISTRY_HTTP_ERROR",
+                            status_code=resp.status_code,
+                        )
+                    return resp.json()
+        except FalGatewayError:
+            raise
+        except (httpx.TransportError, httpx.TimeoutException, ValueError) as exc:
+            raise FalGatewayError(
+                redact_secrets(f"Failed to fetch remote JSON from {url}: {exc}", self.config.fal_key),
+                code="REGISTRY_FETCH_ERROR",
+            ) from exc

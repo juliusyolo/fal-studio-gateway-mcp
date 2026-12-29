@@ -4,7 +4,8 @@ Production Avemo MCP service for **fal.ai** generative video, image, audio, avat
 
 ## Architecture & Security
 
-- **Zero-Secret Discovery & Cost Planning**: `fal_doctor`, `fal_search_models`, `fal_model_schema`, `fal_estimate_cost`, `fal_list_jobs`, and `fal_usage_summary` work immediately with zero secrets configured using the built-in curated 2026 SOTA catalog and local spend ledger. Add `FAL_KEY` to unlock live catalog/OpenAPI queries, CDN uploads, inference, and queue control.
+- **Zero-Secret Discovery & Hot-Refreshable Registry**: `fal_doctor`, `fal_search_models`, `fal_model_schema`, `fal_estimate_cost`, `fal_list_jobs`, and `fal_usage_summary` work immediately with zero secrets configured using the built-in curated 2026 SOTA catalog or an optional hot-synced remote `registry/curated_models.json` (24h local cache). Add `FAL_KEY` to unlock live `/v1/models` catalog/OpenAPI queries, CDN uploads, inference, and queue control.
+- **OpenAPI-Driven Schema Payload Adapter**: `fal_run` and `fal_submit_job` automatically adapt inputs (`duration` integer vs `"5s"` vs `"5"`, `prompt` ↔ `text`, `image_url` ↔ `image_urls`/`reference_image_urls`, `tail_image_url` ↔ `last_image_url`, `aspect_ratio` ↔ `image_size`) against each model's cached live OpenAPI 3.0 or curated schema so brand-new fal.ai models run without code updates.
 - **Pre-Run USD Budget Guards**: Enforces both `maxCallUsd` (default `$5.00`) and `dailyBudgetUsd` (default `$25.00`) *before* invoking fal.ai inference or submitting async batches — unless `override_budget: true` is explicitly passed.
 - **Auto Local-File CDN Upload**: Pass local paths directly in top-level or nested `*_url`, `image`, `audio`, or `video` fields; the gateway transparently uploads them to fal CDN via `fal_client.upload_file` and injects the resulting CDN URLs.
 - **Strict Secret Redaction**: `FAL_KEY` (including both `key_id` and `key_secret` components and `Authorization: Key ...` headers) is aggressively scrubbed from all tool outputs, exceptions, tracebacks, and local ledger/job files.
@@ -30,12 +31,12 @@ Production Avemo MCP service for **fal.ai** generative video, image, audio, avat
 
 ```bash
 # Run MCP stdio server directly via uvx (zero local clone needed)
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway-mcp
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.1.0 fal-studio-gateway-mcp
 
 # Or use the CLI directly
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway doctor
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway search --category text-to-video
-uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-studio-gateway estimate sand-ai/magi-2/text-to-video --duration 10
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.1.0 fal-studio-gateway doctor
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.1.0 fal-studio-gateway search --category text-to-video
+uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.1.0 fal-studio-gateway estimate sand-ai/magi-2/text-to-video --duration 10
 ```
 
 ## Configuration (Environment Variables)
@@ -48,6 +49,7 @@ uvx --from git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1 fal-s
 | `FAL_GATEWAY_MAX_CALL_USD` | `5.0` | Per-call spend guard cap in USD |
 | `FAL_GATEWAY_DAILY_BUDGET_USD` | `25.0` | Daily UTC spend guard cap in USD |
 | `FAL_GATEWAY_DEFAULT_TIMEOUT_SEC` | `300` | Default timeout for synchronous runs and polling |
+| `FAL_GATEWAY_REGISTRY_URL` | GitHub Raw `registry/curated_models.json` | Optional public JSON registry for hot-updating curated models & offline pricing (24h cache; set `off` to disable) |
 
 ## Development & Tests
 

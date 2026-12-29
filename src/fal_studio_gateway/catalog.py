@@ -484,12 +484,78 @@ _IMAGE_SIZE_MP: Dict[str, float] = {
 }
 
 
-def get_curated_model(endpoint_id: str) -> Optional[Dict[str, Any]]:
+_ASPECT_TO_IMAGE_SIZE: Dict[str, str] = {
+    "16:9": "landscape_16_9",
+    "9:16": "portrait_16_9",
+    "4:3": "landscape_4_3",
+    "3:4": "portrait_4_3",
+    "1:1": "square_hd",
+}
+
+
+def merge_curated_models(remote_models: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    """Merge validated remote registry entries on top of built-in CURATED_MODELS without mutating globals."""
+    if not isinstance(remote_models, list) or not remote_models:
+        return list(CURATED_MODELS)
+
+    merged_by_id: Dict[str, Dict[str, Any]] = {m["endpoint_id"]: dict(m) for m in CURATED_MODELS}
+    ordered_ids: List[str] = [m["endpoint_id"] for m in CURATED_MODELS]
+
+    for raw in remote_models:
+        if not isinstance(raw, dict):
+            continue
+        ep = str(raw.get("endpoint_id") or "").strip().strip("/")
+        if not ep:
+            continue
+        try:
+            unit_price = float(raw["unit_price"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if unit_price < 0:
+            continue
+        unit = str(raw.get("unit") or "").strip()
+        if not unit:
+            continue
+        base = merged_by_id.get(ep, {})
+        entry: Dict[str, Any] = {
+            "endpoint_id": ep,
+            "display_name": str(raw.get("display_name") or base.get("display_name") or ep),
+            "category": str(raw.get("category") or base.get("category") or "unknown"),
+            "description": str(raw.get("description") or base.get("description") or ""),
+            "tags": list(raw.get("tags")) if isinstance(raw.get("tags"), list) else list(base.get("tags") or []),
+            "unit_price": unit_price,
+            "unit": unit,
+            "currency": str(raw.get("currency") or base.get("currency") or "USD"),
+            "default_quantity": float(raw.get("default_quantity", base.get("default_quantity", 1.0))),
+            "fast_sync": bool(raw.get("fast_sync", base.get("fast_sync", False))),
+            "input_fields": (
+                list(raw["input_fields"])
+                if isinstance(raw.get("input_fields"), list)
+                else list(base.get("input_fields") or [])
+            ),
+        }
+        if ep not in merged_by_id:
+            ordered_ids.append(ep)
+        merged_by_id[ep] = entry
+
+    return [merged_by_id[ep] for ep in ordered_ids]
+
+
+def get_curated_model(
+    endpoint_id: str,
+    *,
+    models: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[Dict[str, Any]]:
     cleaned = (endpoint_id or "").strip().strip("/")
-    return CURATED_BY_ID.get(cleaned)
+    if models is None:
+        return CURATED_BY_ID.get(cleaned)
+    for m in models:
+        if m.get("endpoint_id") == cleaned:
+            return m
+    return None
 
 
-def format_curated_summary(model: Dict[str, Any]) -> Dict[str, Any]:
+def format_curated_summary(model: Dict[str, Any], *, source: str = "curated") -> Dict[str, Any]:
     return {
         "endpoint_id": model["endpoint_id"],
         "display_name": model["display_name"],
@@ -503,7 +569,7 @@ def format_curated_summary(model: Dict[str, Any]) -> Dict[str, Any]:
             "default_quantity": model["default_quantity"],
         },
         "fast_sync": bool(model.get("fast_sync", False)),
-        "source": "curated",
+        "source": source,
     }
 
 
@@ -514,9 +580,11 @@ def search_curated_models(
     endpoint_id: Optional[str] = None,
     limit: int = 25,
     cursor: Optional[str] = None,
+    models: Optional[List[Dict[str, Any]]] = None,
+    source: str = "curated",
 ) -> Dict[str, Any]:
-    """Filter and paginate the curated 2026 SOTA catalog."""
-    items = list(CURATED_MODELS)
+    """Filter and paginate the curated/remote-merged 2026 SOTA catalog."""
+    items = list(models if models is not None else CURATED_MODELS)
 
     if endpoint_id and endpoint_id.strip():
         ep = endpoint_id.strip().strip("/").lower()
@@ -557,7 +625,7 @@ def search_curated_models(
     has_more = next_offset < len(items)
 
     return {
-        "models": [format_curated_summary(m) for m in page],
+        "models": [format_curated_summary(m, source=source) for m in page],
         "count": len(page),
         "total_matched": len(items),
         "next_cursor": str(next_offset) if has_more else None,
@@ -631,10 +699,14 @@ def resolve_item_quantity(
     return default_quantity
 
 
-def estimate_curated_item(item: Dict[str, Any]) -> Dict[str, Any]:
+def estimate_curated_item(
+    item: Dict[str, Any],
+    *,
+    models: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """Compute a curated offline USD cost estimate for a single item."""
     endpoint_id = str(item["endpoint_id"]).strip().strip("/")
-    model = get_curated_model(endpoint_id)
+    model = get_curated_model(endpoint_id, models=models)
     if model:
         unit = str(model["unit"])
         unit_price = float(model["unit_price"])
@@ -668,13 +740,18 @@ def estimate_curated_item(item: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def infer_estimate_item_from_input(endpoint_id: str, input_payload: Dict[str, Any]) -> Dict[str, Any]:
+def infer_estimate_item_from_input(
+    endpoint_id: str,
+    input_payload: Dict[str, Any],
+    *,
+    models: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """Infer an estimate_cost item dict from a fal endpoint_id and model input parameters."""
     item: Dict[str, Any] = {"endpoint_id": endpoint_id}
     if not isinstance(input_payload, dict):
         return item
 
-    model = get_curated_model(endpoint_id)
+    model = get_curated_model(endpoint_id, models=models)
     category = model["category"] if model else ""
     unit = model["unit"] if model else ""
 
@@ -860,3 +937,194 @@ def extract_openapi_fields(openapi_spec: Any) -> Tuple[List[Dict[str, Any]], Lis
     in_fields = _summarize_schema_fields(openapi_spec, input_schema) if input_schema else []
     out_fields = _summarize_schema_fields(openapi_spec, output_schema) if output_schema else []
     return in_fields, out_fields
+
+
+def _snap_numeric_enum(target: float, enum_vals: List[Any]) -> Optional[Any]:
+    """Snap a numeric duration/scalar to the closest valid enum item (preferring >= target on ties)."""
+    parsed: List[Tuple[float, Any]] = []
+    for ev in enum_vals:
+        p = parse_duration_seconds(ev)
+        if p is not None:
+            parsed.append((p, ev))
+    if not parsed:
+        return None
+    best = min(parsed, key=lambda pair: (abs(pair[0] - target), 0 if pair[0] >= target else 1))
+    return best[1]
+
+
+def coerce_input_for_schema(
+    input_payload: Dict[str, Any],
+    input_fields: List[Dict[str, Any]],
+) -> Tuple[Dict[str, Any], List[str]]:
+    """Safely adapt an input dict to match a fal.ai model's OpenAPI 3.0 input_fields without stripping unknown keys."""
+    if not isinstance(input_payload, dict) or not input_fields:
+        return dict(input_payload) if isinstance(input_payload, dict) else {}, []
+
+    fields_by_name: Dict[str, Dict[str, Any]] = {
+        str(f["name"]): f for f in input_fields if isinstance(f, dict) and f.get("name")
+    }
+    if not fields_by_name:
+        return dict(input_payload), []
+
+    adapted = dict(input_payload)
+    notes: List[str] = []
+
+    # 1. Prompt <-> text aliasing (e.g., ElevenLabs expects `text`, MiniMax expects `prompt`)
+    if "prompt" in adapted and "prompt" not in fields_by_name and "text" in fields_by_name and "text" not in adapted:
+        adapted["text"] = adapted.pop("prompt")
+        notes.append("mapped prompt -> text")
+    elif "text" in adapted and "text" not in fields_by_name and "prompt" in fields_by_name and "prompt" not in adapted:
+        adapted["prompt"] = adapted.pop("text")
+        notes.append("mapped text -> prompt")
+
+    # 2. Image / reference-image / end-frame aliasing across I2V, Edit, and R2V models
+    if "image_url" in adapted and "image_url" not in fields_by_name:
+        img_val = adapted["image_url"]
+        if isinstance(img_val, str) and img_val.strip():
+            if "image_urls" in fields_by_name and "image_urls" not in adapted:
+                adapted["image_urls"] = [adapted.pop("image_url")]
+                notes.append("mapped image_url -> image_urls[0]")
+            elif "reference_image_urls" in fields_by_name and "reference_image_urls" not in adapted:
+                adapted["reference_image_urls"] = [adapted.pop("image_url")]
+                notes.append("mapped image_url -> reference_image_urls[0]")
+            else:
+                for alt in ("first_frame_url", "start_image_url", "init_image_url", "model_image"):
+                    if alt in fields_by_name and alt not in adapted:
+                        adapted[alt] = adapted.pop("image_url")
+                        notes.append(f"mapped image_url -> {alt}")
+                        break
+    elif (
+        "image_urls" in adapted
+        and "image_urls" not in fields_by_name
+        and "image_url" in fields_by_name
+        and "image_url" not in adapted
+        and isinstance(adapted["image_urls"], list)
+        and len(adapted["image_urls"]) >= 1
+    ):
+        adapted["image_url"] = adapted.pop("image_urls")[0]
+        notes.append("mapped image_urls[0] -> image_url")
+
+    if (
+        "tail_image_url" in adapted
+        and "tail_image_url" not in fields_by_name
+        and "last_image_url" in fields_by_name
+        and "last_image_url" not in adapted
+    ):
+        adapted["last_image_url"] = adapted.pop("tail_image_url")
+        notes.append("mapped tail_image_url -> last_image_url")
+    elif (
+        "last_image_url" in adapted
+        and "last_image_url" not in fields_by_name
+        and "tail_image_url" in fields_by_name
+        and "tail_image_url" not in adapted
+    ):
+        adapted["tail_image_url"] = adapted.pop("last_image_url")
+        notes.append("mapped last_image_url -> tail_image_url")
+
+    # 3. aspect_ratio -> image_size mapping (e.g., FLUX / Recraft)
+    if (
+        "aspect_ratio" in adapted
+        and "aspect_ratio" not in fields_by_name
+        and "image_size" in fields_by_name
+        and "image_size" not in adapted
+        and isinstance(adapted["aspect_ratio"], str)
+    ):
+        mapped_sz = _ASPECT_TO_IMAGE_SIZE.get(adapted["aspect_ratio"].strip())
+        if mapped_sz:
+            old_ar = adapted.pop("aspect_ratio")
+            adapted["image_size"] = mapped_sz
+            notes.append(f"mapped aspect_ratio {old_ar!r} -> image_size {mapped_sz!r}")
+
+    # 4. duration coercion (integer vs number vs "Ns" vs "N" enum)
+    if "duration" in adapted and "duration" in fields_by_name:
+        fdef = fields_by_name["duration"]
+        ftype = str(fdef.get("type") or "").lower()
+        enum_vals = fdef.get("enum") if isinstance(fdef.get("enum"), list) else None
+        raw_dur = adapted["duration"]
+        sec = parse_duration_seconds(raw_dur)
+
+        if sec is not None:
+            if "integer" in ftype and "string" not in ftype:
+                target_int = int(round(sec))
+                if enum_vals:
+                    snapped = _snap_numeric_enum(float(target_int), enum_vals)
+                    if snapped is not None:
+                        target_int = int(snapped)
+                else:
+                    if isinstance(fdef.get("minimum"), (int, float)):
+                        target_int = max(int(fdef["minimum"]), target_int)
+                    if isinstance(fdef.get("maximum"), (int, float)):
+                        target_int = min(int(fdef["maximum"]), target_int)
+                if not isinstance(raw_dur, int) or isinstance(raw_dur, bool) or raw_dur != target_int:
+                    adapted["duration"] = target_int
+                    notes.append(f"coerced duration {raw_dur!r} -> {target_int!r} (integer)")
+            elif "number" in ftype and "string" not in ftype:
+                target_num = float(sec)
+                if isinstance(fdef.get("minimum"), (int, float)):
+                    target_num = max(float(fdef["minimum"]), target_num)
+                if isinstance(fdef.get("maximum"), (int, float)):
+                    target_num = min(float(fdef["maximum"]), target_num)
+                if not isinstance(raw_dur, (int, float)) or isinstance(raw_dur, bool) or float(raw_dur) != target_num:
+                    adapted["duration"] = target_num
+                    notes.append(f"coerced duration {raw_dur!r} -> {target_num!r} (number)")
+            elif "string" in ftype:
+                if enum_vals:
+                    str_enums = [str(e) for e in enum_vals]
+                    if isinstance(raw_dur, str) and raw_dur in str_enums:
+                        pass
+                    else:
+                        wants_s = any(e.lower().endswith("s") for e in str_enums)
+                        cand = f"{int(round(sec))}s" if wants_s else str(int(round(sec)))
+                        if cand in str_enums:
+                            adapted["duration"] = cand
+                            notes.append(f"coerced duration {raw_dur!r} -> {cand!r}")
+                        else:
+                            snapped = _snap_numeric_enum(sec, str_enums)
+                            if snapped is not None and str(snapped) != str(raw_dur):
+                                adapted["duration"] = str(snapped)
+                                notes.append(f"snapped duration {raw_dur!r} -> {str(snapped)!r} (enum)")
+                elif not isinstance(raw_dur, str):
+                    default_s = str(fdef.get("default") or "")
+                    cand = f"{int(round(sec))}s" if default_s.lower().endswith("s") else str(int(round(sec)))
+                    adapted["duration"] = cand
+                    notes.append(f"coerced duration {raw_dur!r} -> {cand!r} (string)")
+
+    # 5. aspect_ratio enum safety
+    if "aspect_ratio" in adapted and "aspect_ratio" in fields_by_name:
+        fdef = fields_by_name["aspect_ratio"]
+        enum_vals = fdef.get("enum") if isinstance(fdef.get("enum"), list) else None
+        if enum_vals and adapted["aspect_ratio"] not in enum_vals:
+            fallback_ar = fdef.get("default") if fdef.get("default") in enum_vals else enum_vals[0]
+            old_ar = adapted["aspect_ratio"]
+            adapted["aspect_ratio"] = fallback_ar
+            notes.append(f"snapped aspect_ratio {old_ar!r} -> {fallback_ar!r} (enum)")
+
+    # 6. Generic primitive scalar coercion for remaining schema-declared fields
+    for key, val in list(adapted.items()):
+        if key == "duration" or key not in fields_by_name:
+            continue
+        ftype = str(fields_by_name[key].get("type") or "").lower()
+        if ftype == "boolean" and isinstance(val, str):
+            low = val.strip().lower()
+            if low in ("true", "1", "yes"):
+                adapted[key] = True
+                notes.append(f"coerced {key} -> true")
+            elif low in ("false", "0", "no"):
+                adapted[key] = False
+                notes.append(f"coerced {key} -> false")
+        elif ftype == "integer" and isinstance(val, str):
+            try:
+                iv = int(val.strip())
+                adapted[key] = iv
+                notes.append(f"coerced {key} {val!r} -> {iv}")
+            except ValueError:
+                pass
+        elif ftype == "number" and isinstance(val, str):
+            try:
+                fv = float(val.strip())
+                adapted[key] = fv
+                notes.append(f"coerced {key} {val!r} -> {fv}")
+            except ValueError:
+                pass
+
+    return adapted, notes

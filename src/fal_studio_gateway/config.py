@@ -148,6 +148,9 @@ class GatewayConfig:
     queue_base_url: str = "https://queue.fal.run"
     run_base_url: str = "https://fal.run"
     allow_private_urls: bool = False
+    registry_url: Optional[str] = None
+    registry_ttl_sec: float = 86400.0
+    schema_cache_ttl_sec: float = 86400.0
 
     def validate(self) -> "GatewayConfig":
         self.fal_key = _clean_env_val(self.fal_key)
@@ -168,6 +171,12 @@ class GatewayConfig:
         self.api_base_url = (self.api_base_url or "https://api.fal.ai").strip().rstrip("/")
         self.queue_base_url = (self.queue_base_url or "https://queue.fal.run").strip().rstrip("/")
         self.run_base_url = (self.run_base_url or "https://fal.run").strip().rstrip("/")
+        reg_clean = _clean_env_val(self.registry_url)
+        if reg_clean and reg_clean.lower() in ("off", "none", "false", "disabled"):
+            reg_clean = None
+        self.registry_url = reg_clean
+        self.registry_ttl_sec = max(60.0, float(self.registry_ttl_sec))
+        self.schema_cache_ttl_sec = max(60.0, float(self.schema_cache_ttl_sec))
         return self
 
     def redact_text(self, text: str) -> str:
@@ -189,6 +198,9 @@ class GatewayConfig:
             "queue_base_url": self.queue_base_url,
             "run_base_url": self.run_base_url,
             "allow_private_urls": self.allow_private_urls,
+            "registry_url": self.registry_url,
+            "registry_ttl_sec": self.registry_ttl_sec,
+            "schema_cache_ttl_sec": self.schema_cache_ttl_sec,
         }
 
 
@@ -264,6 +276,15 @@ def load_config(config_path: Optional[str] = None) -> GatewayConfig:
         val = _get("allow_private_urls", "allowPrivateUrls")
         if val is not None:
             cfg.allow_private_urls = _parse_bool(val, cfg.allow_private_urls)
+        val = _get("registry_url", "registryUrl")
+        if val is not None:
+            cfg.registry_url = _clean_env_val(str(val))
+        val = _get("registry_ttl_sec", "registryTtlSec")
+        if val is not None:
+            cfg.registry_ttl_sec = _parse_float(val, cfg.registry_ttl_sec, "registry_ttl_sec")
+        val = _get("schema_cache_ttl_sec", "schemaCacheTtlSec")
+        if val is not None:
+            cfg.schema_cache_ttl_sec = _parse_float(val, cfg.schema_cache_ttl_sec, "schema_cache_ttl_sec")
 
     # Environment overrides
     def _env(*names: str) -> Optional[str]:
@@ -301,6 +322,14 @@ def load_config(config_path: Optional[str] = None) -> GatewayConfig:
         cfg.run_base_url = v
     if (v := _env("FAL_GATEWAY_ALLOW_PRIVATE_URLS")) is not None:
         cfg.allow_private_urls = _parse_bool(v, cfg.allow_private_urls)
+    if (v := _env("FAL_GATEWAY_REGISTRY_URL")) is not None:
+        cfg.registry_url = v
+    if (v := _env("FAL_GATEWAY_REGISTRY_TTL_SEC")) is not None:
+        cfg.registry_ttl_sec = _parse_float(v, cfg.registry_ttl_sec, "FAL_GATEWAY_REGISTRY_TTL_SEC")
+    if (v := _env("FAL_GATEWAY_SCHEMA_CACHE_TTL_SEC")) is not None:
+        cfg.schema_cache_ttl_sec = _parse_float(
+            v, cfg.schema_cache_ttl_sec, "FAL_GATEWAY_SCHEMA_CACHE_TTL_SEC"
+        )
 
     return cfg.validate()
 

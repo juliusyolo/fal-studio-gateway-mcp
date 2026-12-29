@@ -167,7 +167,7 @@ def test_manifest_schema_and_mcp_parity() -> None:
 
     assert manifest["schemaVersion"] == "1"
     assert manifest["slug"] == "fal-studio-gateway"
-    assert manifest["version"] == __version__ == "1.0.1"
+    assert manifest["version"] == __version__ == "1.1.0"
     assert manifest["name"] == "fal.ai Studio Gateway"
     assert manifest["category"] == "automation"
     assert manifest["homepageUrl"] == "https://github.com/juliusyolo/fal-studio-gateway-mcp"
@@ -181,7 +181,7 @@ def test_manifest_schema_and_mcp_parity() -> None:
     assert driver["args"] == [
         "--quiet",
         "--from",
-        "git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.0.1",
+        "git+https://github.com/juliusyolo/fal-studio-gateway-mcp@v1.1.0",
         "fal-studio-gateway-mcp",
     ]
     assert driver["env"] == {
@@ -191,6 +191,7 @@ def test_manifest_schema_and_mcp_parity() -> None:
         "FAL_GATEWAY_MAX_CALL_USD": "{{config.maxCallUsd}}",
         "FAL_GATEWAY_DAILY_BUDGET_USD": "{{config.dailyBudgetUsd}}",
         "FAL_GATEWAY_DEFAULT_TIMEOUT_SEC": "{{config.defaultTimeoutSec}}",
+        "FAL_GATEWAY_REGISTRY_URL": "{{config.registryUrl}}",
     }
 
     cfg_schema = manifest["configSchema"]
@@ -199,6 +200,9 @@ def test_manifest_schema_and_mcp_parity() -> None:
     assert cfg_schema["maxCallUsd"]["defaultValue"] == 5.0
     assert cfg_schema["dailyBudgetUsd"]["defaultValue"] == 25.0
     assert cfg_schema["defaultTimeoutSec"]["defaultValue"] == 300
+    assert cfg_schema["registryUrl"]["defaultValue"] == (
+        "https://raw.githubusercontent.com/juliusyolo/fal-studio-gateway-mcp/main/registry/curated_models.json"
+    )
 
     sec_schema = manifest["secretsSchema"]
     assert "falKey" in sec_schema
@@ -1259,5 +1263,200 @@ def test_magi2_curated_models_pricing_and_auto_upload(tmp_path: Path) -> None:
     assert submitted_bodies[1]["body"]["reference_image_urls"] == ["https://v3.fal.media/uploads/start.png"]
     assert submitted_bodies[1]["body"]["reference_video_urls"] == ["https://v3.fal.media/uploads/motion.mp4"]
     assert submitted_bodies[1]["body"]["reference_audio_urls"] == ["https://v3.fal.media/uploads/voice.wav"]
+
+
+def test_remote_registry_hot_sync_and_ttl_cache(tmp_path: Path) -> None:
+    """Verify remote curated registry hot-updates models/pricing, caches to disk, and supports forced refresh."""
+    fetches = [0]
+    remote_version = [1]
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "raw.githubusercontent.com":
+            assert "authorization" not in {k.lower() for k in request.headers.keys()}
+            fetches[0] += 1
+            price = 0.07 if remote_version[0] == 1 else 0.05
+            return httpx.Response(
+                200,
+                json={
+                    "schema_version": "1",
+                    "updated_at": f"2026-12-29T10:0{remote_version[0]}:00Z",
+                    "models": [
+                        {
+                            "endpoint_id": "future-labs/cinema-v9/text-to-video",
+                            "display_name": "Future Labs Cinema v9 (Hot Registry)",
+                            "category": "text-to-video",
+                            "description": "Hot-injected model without code release.",
+                            "tags": ["hot-sync", "cinema"],
+                            "unit_price": price,
+                            "unit": "second",
+                            "currency": "USD",
+                            "default_quantity": 6.0,
+                            "input_fields": [
+                                {"name": "prompt", "type": "string", "required": True},
+                                {"name": "duration", "type": "integer", "default": 6, "minimum": 4, "maximum": 20},
+                            ],
+                        },
+                        {
+                            "endpoint_id": "sand-ai/magi-2/text-to-video",
+                            "display_name": "Sand AI MAGI-2 1080p (Text-to-Video + Audio)",
+                            "category": "text-to-video",
+                            "unit_price": 0.08,
+                            "unit": "second",
+                        },
+                    ],
+                },
+            )
+        return httpx.Response(404)
+
+    reg_url = "https://raw.githubusercontent.com/juliusyolo/fal-studio-gateway-mcp/main/registry/curated_models.json"
+    cfg = _make_config(tmp_path, fal_key=None, registry_url=reg_url, registry_ttl_sec=3600.0)
+    gw = FalStudioGateway(cfg, client=FalAPIClient(cfg, transport=httpx.MockTransport(_handler)))
+
+    with mock.patch("socket.getaddrinfo", side_effect=_mock_public_dns):
+        sr = gw.search_models(q="cinema-v9")
+        assert sr["ok"] is True
+        assert sr["source"] == "remote_registry"
+        assert sr["count"] == 1
+        assert sr["models"][0]["endpoint_id"] == "future-labs/cinema-v9/text-to-video"
+        assert fetches[0] == 1
+
+        # Second call + new Gateway instance hits disk cache (0 additional HTTP fetches!)
+        gw2 = FalStudioGateway(cfg, client=FalAPIClient(cfg, transport=httpx.MockTransport(_handler)))
+        est = gw2.estimate_cost(
+            items=[
+                {"endpoint_id": "future-labs/cinema-v9/text-to-video", "duration_sec": 10},
+                {"endpoint_id": "sand-ai/magi-2/text-to-video", "duration_sec": 5},
+            ]
+        )
+        assert est["items"][0]["estimated_usd"] == pytest.approx(0.70, rel=1e-4)
+        assert est["items"][1]["estimated_usd"] == pytest.approx(0.40, rel=1e-4)
+        assert fetches[0] == 1
+
+        # Force refresh picks up updated remote price ($0.05/s)
+        remote_version[0] = 2
+        sr2 = gw2.search_models(q="cinema-v9", refresh_registry=True)
+        assert sr2["models"][0]["indicative_pricing"]["unit_price"] == pytest.approx(0.05, rel=1e-4)
+        assert fetches[0] == 2
+
+
+def test_schema_driven_input_adaptation_curated_and_brand_new_live_model(tmp_path: Path) -> None:
+    """Verify adapt_input_to_schema normalizes duration/prompt/media fields for both curated and live OpenAPI models."""
+    local_img = tmp_path / "hero_ref.png"
+    local_img.write_bytes(b"PNG-REF-BYTES")
+
+    submitted: List[Dict[str, Any]] = []
+    openapi_fetches = [0]
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.fal.ai" and request.url.path == "/v1/models":
+            if request.url.params.get("expand") == "openapi-3.0":
+                ep = request.url.params.get("endpoint_id")
+                openapi_fetches[0] += 1
+                if ep == "future-labs/brand-new-v9":
+                    return httpx.Response(
+                        200,
+                        json={
+                            "models": [
+                                {
+                                    "endpoint_id": "future-labs/brand-new-v9",
+                                    "metadata": {"display_name": "Brand New v9", "category": "image-to-video"},
+                                    "openapi": {
+                                        "openapi": "3.0.4",
+                                        "components": {
+                                            "schemas": {
+                                                "BrandNewInput": {
+                                                    "type": "object",
+                                                    "required": ["text", "first_frame_url"],
+                                                    "properties": {
+                                                        "text": {"type": "string"},
+                                                        "first_frame_url": {"type": "string"},
+                                                        "duration": {
+                                                            "type": "integer",
+                                                            "minimum": 4,
+                                                            "maximum": 12,
+                                                            "default": 6,
+                                                        },
+                                                        "generate_audio": {"type": "boolean", "default": True},
+                                                    },
+                                                }
+                                            }
+                                        },
+                                    },
+                                }
+                            ]
+                        },
+                    )
+            return httpx.Response(404)
+        if request.url.host == "api.fal.ai":
+            return httpx.Response(404)
+        if request.url.host == "queue.fal.run" and request.method == "POST":
+            body = json.loads(request.content.decode("utf-8"))
+            submitted.append({"path": request.url.path, "body": body})
+            rid = f"req_adapt_{len(submitted)}"
+            ep = request.url.path.strip("/")
+            return httpx.Response(
+                200,
+                json={
+                    "request_id": rid,
+                    "status": "IN_QUEUE",
+                    "status_url": f"https://queue.fal.run/{ep}/requests/{rid}/status",
+                    "response_url": f"https://queue.fal.run/{ep}/requests/{rid}",
+                    "cancel_url": f"https://queue.fal.run/{ep}/requests/{rid}/cancel",
+                },
+            )
+        return httpx.Response(404)
+
+    cfg = _make_config(tmp_path, fal_key="id_adapt:sec_adapt_123")
+    gw = FalStudioGateway(cfg, client=FalAPIClient(cfg, transport=httpx.MockTransport(_handler)))
+
+    def _fake_upload(path: str) -> str:
+        return f"https://v3.fal.media/uploads/{Path(path).name}"
+
+    with mock.patch("fal_client.upload_file", side_effect=_fake_upload):
+        # 1. Curated MAGI-2 R2V given string "5s" + image_url local path -> int 5 + reference_image_urls CDN URL!
+        res1 = gw.submit_job(
+            endpoint_id="sand-ai/magi-2/reference-to-video",
+            input_payload={
+                "prompt": "Orbit @Image1 with cinema audio",
+                "image_url": str(local_img),
+                "duration": "5s",
+            },
+        )
+        assert res1["ok"] is True
+        assert submitted[0]["body"]["duration"] == 5
+        assert isinstance(submitted[0]["body"]["duration"], int)
+        assert submitted[0]["body"]["reference_image_urls"] == ["https://v3.fal.media/uploads/hero_ref.png"]
+        assert "image_url" not in submitted[0]["body"]
+        assert len(res1["schema_adaptations"]) >= 2
+
+        # 2. Brand-new unknown live model fetched via OpenAPI 3.0 -> prompt->text, image_url->first_frame_url, "7s"->7
+        res2 = gw.submit_job(
+            endpoint_id="future-labs/brand-new-v9",
+            input_payload={
+                "prompt": "Golden hour studio macro",
+                "image_url": str(local_img),
+                "duration": "7s",
+                "generate_audio": "true",
+            },
+        )
+        assert res2["ok"] is True
+        assert openapi_fetches[0] == 1
+        assert submitted[1]["body"]["text"] == "Golden hour studio macro"
+        assert "prompt" not in submitted[1]["body"]
+        assert submitted[1]["body"]["first_frame_url"] == "https://v3.fal.media/uploads/hero_ref.png"
+        assert submitted[1]["body"]["duration"] == 7
+        assert isinstance(submitted[1]["body"]["duration"], int)
+        assert submitted[1]["body"]["generate_audio"] is True
+
+        # 3. Second call to the same brand-new model hits disk schema_cache.json (0 extra OpenAPI fetches!)
+        res3 = gw.submit_job(
+            endpoint_id="future-labs/brand-new-v9",
+            input_payload={"prompt": "Second take", "image_url": str(local_img), "duration": "20s"},
+        )
+        assert res3["ok"] is True
+        assert openapi_fetches[0] == 1
+        assert submitted[2]["body"]["duration"] == 12  # clamped to OpenAPI maximum=12!
+        assert gw.doctor()["schema_cache_entries"] >= 1
+
 
 

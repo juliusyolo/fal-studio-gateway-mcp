@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import platform
 import sys
@@ -19,11 +20,13 @@ import httpx
 from . import __version__
 from .catalog import (
     CURATED_MODELS,
+    coerce_input_for_schema,
     estimate_curated_item,
     extract_openapi_fields,
     format_curated_summary,
     get_curated_model,
     infer_estimate_item_from_input,
+    merge_curated_models,
     resolve_item_quantity,
     search_curated_models,
 )
@@ -141,10 +144,14 @@ def _extract_media_urls(output: Any) -> List[Dict[str, Optional[str]]]:
     return found
 
 
-def _normalize_remote_model(raw: Dict[str, Any]) -> Dict[str, Any]:
+def _normalize_remote_model(
+    raw: Dict[str, Any],
+    *,
+    catalog_models: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     endpoint_id = str(raw.get("endpoint_id") or raw.get("id") or "").strip().strip("/")
     meta = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
-    curated = get_curated_model(endpoint_id)
+    curated = get_curated_model(endpoint_id, models=catalog_models)
 
     display_name = (
         meta.get("display_name")
@@ -197,6 +204,206 @@ class FalStudioGateway:
         self.config = config
         self.client = client or FalAPIClient(config)
         self.ledger = ledger or GatewayLedger(config.state_dir, fal_key=config.fal_key)
+        self._mem_registry: Optional[Tuple[float, List[Dict[str, Any]], Dict[str, Any]]] = None
+
+    # ------------------------------------------------------------------
+    # Dynamic Remote Curated Registry & OpenAPI Schema Cache
+    # ------------------------------------------------------------------
+    @property
+    def _registry_cache_path(self) -> Path:
+        return self.config.state_dir / "registry_cache.json"
+
+    @property
+    def _schema_cache_path(self) -> Path:
+        return self.config.state_dir / "schema_cache.json"
+
+    def _read_json_cache(self, path: Path) -> Optional[Dict[str, Any]]:
+        if not path.is_file():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
+    def _write_json_cache(self, path: Path, payload: Dict[str, Any]) -> None:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_name = tempfile.mkstemp(prefix=".fsg_cache_", suffix=".part", dir=str(path.parent))
+            tmp_path = Path(tmp_name)
+            try:
+                safe = self.config.redact_data(payload)
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    json.dump(safe, fh, ensure_ascii=False, indent=2)
+                os.replace(tmp_path, path)
+            except Exception:
+                tmp_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    def _get_catalog_models(
+        self, *, force_refresh: bool = False
+    ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+        reg_url = self.config.registry_url
+        if not reg_url:
+            return list(CURATED_MODELS), {
+                "source": "builtin",
+                "updated_at": None,
+                "url": None,
+            }
+
+        now = time.time()
+        ttl = self.config.registry_ttl_sec
+
+        if not force_refresh and self._mem_registry is not None:
+            fetched_ts, cached_models, cached_meta = self._mem_registry
+            if cached_meta.get("url") == reg_url and (now - fetched_ts) < ttl:
+                return list(cached_models), dict(cached_meta)
+
+        disk_cache = self._read_json_cache(self._registry_cache_path)
+        if (
+            not force_refresh
+            and disk_cache is not None
+            and disk_cache.get("url") == reg_url
+            and isinstance(disk_cache.get("models"), list)
+        ):
+            fetched_at = float(disk_cache.get("fetched_at") or 0.0)
+            if (now - fetched_at) < ttl:
+                merged = merge_curated_models(disk_cache["models"])
+                meta = {
+                    "source": "remote_cache",
+                    "updated_at": disk_cache.get("updated_at"),
+                    "url": reg_url,
+                }
+                self._mem_registry = (fetched_at, merged, meta)
+                return list(merged), dict(meta)
+
+        try:
+            raw_doc = self.client.fetch_public_json(reg_url, timeout_sec=10.0)
+            raw_models = raw_doc.get("models") if isinstance(raw_doc, dict) else raw_doc
+            if not isinstance(raw_models, list):
+                raise ValueError("Remote registry JSON must contain a `models` array.")
+            merged = merge_curated_models(raw_models)
+            updated_at = (
+                str(raw_doc.get("updated_at"))
+                if isinstance(raw_doc, dict) and raw_doc.get("updated_at")
+                else utc_now_iso()
+            )
+            self._write_json_cache(
+                self._registry_cache_path,
+                {
+                    "url": reg_url,
+                    "fetched_at": now,
+                    "updated_at": updated_at,
+                    "models": raw_models,
+                },
+            )
+            meta = {
+                "source": "remote_registry",
+                "updated_at": updated_at,
+                "url": reg_url,
+            }
+            self._mem_registry = (now, merged, meta)
+            return list(merged), dict(meta)
+        except Exception:
+            if disk_cache is not None and isinstance(disk_cache.get("models"), list):
+                merged = merge_curated_models(disk_cache["models"])
+                meta = {
+                    "source": "remote_cache_stale",
+                    "updated_at": disk_cache.get("updated_at"),
+                    "url": reg_url,
+                }
+                return list(merged), meta
+            return list(CURATED_MODELS), {
+                "source": "builtin",
+                "updated_at": None,
+                "url": reg_url,
+            }
+
+    def _get_cached_schema_fields(self, endpoint_id: str) -> Optional[List[Dict[str, Any]]]:
+        cache = self._read_json_cache(self._schema_cache_path)
+        if not cache:
+            return None
+        entries = cache.get("schemas")
+        if not isinstance(entries, dict):
+            return None
+        entry = entries.get(endpoint_id)
+        if not isinstance(entry, dict):
+            return None
+        fetched_at = float(entry.get("fetched_at") or 0.0)
+        if (time.time() - fetched_at) > self.config.schema_cache_ttl_sec:
+            return None
+        fields = entry.get("input_fields")
+        return list(fields) if isinstance(fields, list) and fields else None
+
+    def _store_cached_schema_fields(
+        self, endpoint_id: str, input_fields: List[Dict[str, Any]]
+    ) -> None:
+        if not endpoint_id or not input_fields:
+            return
+        cache = self._read_json_cache(self._schema_cache_path) or {}
+        schemas = cache.get("schemas") if isinstance(cache.get("schemas"), dict) else {}
+        schemas[endpoint_id] = {
+            "fetched_at": time.time(),
+            "updated_at": utc_now_iso(),
+            "input_fields": input_fields,
+        }
+        # Cap cache size to 250 most-recent endpoints
+        if len(schemas) > 250:
+            ordered = sorted(
+                schemas.items(),
+                key=lambda kv: float((kv[1] or {}).get("fetched_at") or 0.0),
+                reverse=True,
+            )[:250]
+            schemas = dict(ordered)
+        self._write_json_cache(self._schema_cache_path, {"schemas": schemas})
+
+    def _schema_cache_count(self) -> int:
+        cache = self._read_json_cache(self._schema_cache_path)
+        if not cache or not isinstance(cache.get("schemas"), dict):
+            return 0
+        return len(cache["schemas"])
+
+    def _resolve_input_fields_for_adaptation(
+        self,
+        endpoint_id: str,
+        *,
+        catalog_models: Optional[List[Dict[str, Any]]] = None,
+    ) -> List[Dict[str, Any]]:
+        ep = endpoint_id.strip().strip("/")
+        cached = self._get_cached_schema_fields(ep)
+        if cached:
+            return cached
+
+        models = catalog_models if catalog_models is not None else self._get_catalog_models()[0]
+        curated = get_curated_model(ep, models=models)
+        if curated and isinstance(curated.get("input_fields"), list) and curated["input_fields"]:
+            return list(curated["input_fields"])
+
+        if self.config.fal_key:
+            try:
+                raw_resp = self.client.get_model_schema(ep)
+                raw_list = raw_resp.get("models")
+                if raw_list is None:
+                    raw_list = raw_resp.get("items") or []
+                model_obj = None
+                if isinstance(raw_list, list):
+                    for item in raw_list:
+                        if isinstance(item, dict) and str(item.get("endpoint_id") or "").strip("/") == ep:
+                            model_obj = item
+                            break
+                    if model_obj is None and raw_list and isinstance(raw_list[0], dict):
+                        model_obj = raw_list[0]
+                elif isinstance(raw_resp, dict) and raw_resp.get("endpoint_id"):
+                    model_obj = raw_resp
+                if model_obj is not None:
+                    in_fields, _ = extract_openapi_fields(model_obj.get("openapi"))
+                    if in_fields:
+                        self._store_cached_schema_fields(ep, in_fields)
+                        return in_fields
+            except Exception:
+                pass
+        return []
 
     # ------------------------------------------------------------------
     # 1. fal_doctor
@@ -205,6 +412,7 @@ class FalStudioGateway:
         counts = self.ledger.job_counts()
         today_spent = self.ledger.today_spent_usd()
         remaining = round(max(0.0, self.config.daily_budget_usd - today_spent), 6)
+        catalog_models, reg_meta = self._get_catalog_models()
 
         notes: List[str] = []
         if not self.config.fal_key:
@@ -236,7 +444,10 @@ class FalStudioGateway:
             "remaining_daily_usd": remaining,
             "tracked_jobs_count": counts["tracked_jobs_count"],
             "active_jobs_count": counts["active_jobs_count"],
-            "curated_catalog_size": len(CURATED_MODELS),
+            "curated_catalog_size": len(catalog_models),
+            "registry_source": reg_meta["source"],
+            "registry_updated_at": reg_meta["updated_at"],
+            "schema_cache_entries": self._schema_cache_count(),
             "notes": notes,
         }
 
@@ -252,8 +463,10 @@ class FalStudioGateway:
         limit: int = 25,
         cursor: Optional[str] = None,
         include_curated_fallback: bool = True,
+        refresh_registry: bool = False,
     ) -> Dict[str, Any]:
         clamped_limit = max(1, min(100, int(limit)))
+        catalog_models, reg_meta = self._get_catalog_models(force_refresh=refresh_registry)
 
         if self.config.fal_key:
             try:
@@ -268,7 +481,9 @@ class FalStudioGateway:
                 if raw_models is None:
                     raw_models = raw.get("items") or []
                 models = [
-                    _normalize_remote_model(m) for m in raw_models if isinstance(m, dict)
+                    _normalize_remote_model(m, catalog_models=catalog_models)
+                    for m in raw_models
+                    if isinstance(m, dict)
                 ]
                 return {
                     "ok": True,
@@ -277,6 +492,7 @@ class FalStudioGateway:
                     "models": models,
                     "next_cursor": raw.get("next_cursor"),
                     "has_more": bool(raw.get("has_more", bool(raw.get("next_cursor")))),
+                    "registry_source": reg_meta["source"],
                 }
             except FalGatewayError as exc:
                 if not include_curated_fallback:
@@ -287,12 +503,16 @@ class FalStudioGateway:
                     endpoint_id=endpoint_id,
                     limit=clamped_limit,
                     cursor=cursor,
+                    models=catalog_models,
+                    source="curated_fallback",
                 )
                 return {
                     "ok": True,
                     "source": "curated_fallback",
                     "fallback_reason": self.config.redact_text(str(exc)),
-                    "curated_catalog_size": len(CURATED_MODELS),
+                    "curated_catalog_size": len(catalog_models),
+                    "registry_source": reg_meta["source"],
+                    "registry_updated_at": reg_meta["updated_at"],
                     **curated,
                 }
 
@@ -302,18 +522,27 @@ class FalStudioGateway:
                 code="MISSING_FAL_KEY",
             )
 
+        curated_source = "remote_registry" if reg_meta["source"].startswith("remote") else "curated"
         curated = search_curated_models(
             q=q,
             category=category,
             endpoint_id=endpoint_id,
             limit=clamped_limit,
             cursor=cursor,
+            models=catalog_models,
+            source=curated_source,
         )
         return {
             "ok": True,
-            "source": "curated",
-            "note": "FAL_KEY not configured; returning built-in curated 2026 SOTA model catalog.",
-            "curated_catalog_size": len(CURATED_MODELS),
+            "source": curated_source,
+            "note": (
+                "FAL_KEY not configured; returning hot-synced remote curated model registry."
+                if curated_source == "remote_registry"
+                else "FAL_KEY not configured; returning built-in curated 2026 SOTA model catalog."
+            ),
+            "curated_catalog_size": len(catalog_models),
+            "registry_source": reg_meta["source"],
+            "registry_updated_at": reg_meta["updated_at"],
             **curated,
         }
 
@@ -351,7 +580,8 @@ class FalStudioGateway:
         if not ep:
             raise ValueError("`endpoint_id` is required for `fal_model_schema`.")
 
-        curated = get_curated_model(ep)
+        catalog_models, _ = self._get_catalog_models()
+        curated = get_curated_model(ep, models=catalog_models)
         remote_error: Optional[str] = None
 
         if self.config.fal_key:
@@ -390,9 +620,11 @@ class FalStudioGateway:
                 if model_obj is not None:
                     openapi_spec = model_obj.get("openapi")
                     in_fields, out_fields = extract_openapi_fields(openapi_spec)
-                    if not in_fields and curated:
+                    if in_fields:
+                        self._store_cached_schema_fields(ep, in_fields)
+                    elif curated:
                         in_fields = list(curated["input_fields"])
-                    norm = _normalize_remote_model(model_obj)
+                    norm = _normalize_remote_model(model_obj, catalog_models=catalog_models)
                     return {
                         "ok": True,
                         "source": "remote",
@@ -464,6 +696,7 @@ class FalStudioGateway:
             if ep not in unique_endpoints:
                 unique_endpoints.append(ep)
 
+        catalog_models, _ = self._get_catalog_models()
         live_prices: Dict[str, Dict[str, Any]] = {}
         api_estimate_fallback: Optional[Dict[str, Any]] = None
 
@@ -480,7 +713,7 @@ class FalStudioGateway:
                 for it in cleaned_items:
                     ep = it["endpoint_id"]
                     if ep in missing_eps:
-                        curated = get_curated_model(ep)
+                        curated = get_curated_model(ep, models=catalog_models)
                         unit = curated["unit"] if curated else "unit"
                         d_qty = float(curated.get("default_quantity", 1.0)) if curated else 1.0
                         qty_map[ep] = qty_map.get(ep, 0.0) + resolve_item_quantity(it, unit, d_qty)
@@ -523,7 +756,7 @@ class FalStudioGateway:
                 lp = live_prices[ep]
                 unit = lp["unit"]
                 unit_price = float(lp["unit_price"])
-                curated = get_curated_model(ep)
+                curated = get_curated_model(ep, models=catalog_models)
                 default_qty = float(curated.get("default_quantity", 1.0)) if curated else 1.0
                 qty = resolve_item_quantity(it, unit, default_qty)
                 est = round(unit_price * qty, 6)
@@ -537,7 +770,7 @@ class FalStudioGateway:
                     "pricing_source": "api",
                 }
             elif ep in est_endpoints_map:
-                curated = get_curated_model(ep)
+                curated = get_curated_model(ep, models=catalog_models)
                 unit = curated["unit"] if curated else "unit"
                 default_qty = float(curated.get("default_quantity", 1.0)) if curated else 1.0
                 qty = resolve_item_quantity(it, unit, default_qty)
@@ -553,7 +786,7 @@ class FalStudioGateway:
                     "pricing_source": "api_estimate",
                 }
             else:
-                entry = estimate_curated_item(it)
+                entry = estimate_curated_item(it, models=catalog_models)
             breakdown.append(entry)
             total_est += float(entry["estimated_usd"])
 
@@ -818,6 +1051,7 @@ class FalStudioGateway:
         endpoint_id: str,
         input_payload: Dict[str, Any],
         auto_upload_local_files: bool = True,
+        adapt_input_to_schema: bool = True,
         download_outputs: bool = True,
         output_dir: Optional[str] = None,
         sync_mode: bool = False,
@@ -834,13 +1068,20 @@ class FalStudioGateway:
         if not self.config.fal_key:
             raise FalGatewayError("FAL_KEY is required for `fal_run`.", code="MISSING_FAL_KEY")
 
-        est_item = infer_estimate_item_from_input(ep, input_payload)
+        catalog_models, _ = self._get_catalog_models()
+        est_item = infer_estimate_item_from_input(ep, input_payload, models=catalog_models)
         est = self._enforce_budget([est_item], override_budget=override_budget)
         estimated_usd = float(est["total_estimated_usd"])
         pricing_source = est["items"][0]["pricing_source"] if est["items"] else "curated"
 
+        schema_adaptations: List[str] = []
+        working_input = dict(input_payload)
+        if adapt_input_to_schema:
+            in_fields = self._resolve_input_fields_for_adaptation(ep, catalog_models=catalog_models)
+            working_input, schema_adaptations = coerce_input_for_schema(working_input, in_fields)
+
         prepared_input, uploaded_inputs = self._prepare_input_payload(
-            input_payload, auto_upload=auto_upload_local_files
+            working_input, auto_upload=auto_upload_local_files
         )
 
         effective_timeout = float(timeout_sec if timeout_sec is not None else self.config.default_timeout_sec)
@@ -893,6 +1134,7 @@ class FalStudioGateway:
                 "estimated_usd": estimated_usd,
                 "pricing_source": pricing_source,
                 "override_budget": override_budget,
+                "schema_adaptations": schema_adaptations,
                 "uploaded_inputs": uploaded_inputs,
                 "output": output,
                 "downloaded_files": downloaded,
@@ -1026,6 +1268,7 @@ class FalStudioGateway:
             "estimated_usd": estimated_usd,
             "pricing_source": pricing_source,
             "override_budget": override_budget,
+            "schema_adaptations": schema_adaptations,
             "uploaded_inputs": uploaded_inputs,
             "output": output,
             "downloaded_files": downloaded,
@@ -1041,6 +1284,7 @@ class FalStudioGateway:
         input_payload: Optional[Dict[str, Any]] = None,
         batch: Optional[List[Dict[str, Any]]] = None,
         auto_upload_local_files: bool = True,
+        adapt_input_to_schema: bool = True,
         override_budget: bool = False,
         label: Optional[str] = None,
         webhook_url: Optional[str] = None,
@@ -1087,7 +1331,11 @@ class FalStudioGateway:
             )
 
         # Pre-run budget check across entire single or batch submission BEFORE calling fal
-        estimate_items = [infer_estimate_item_from_input(s["endpoint_id"], s["input"]) for s in specs]
+        catalog_models, _ = self._get_catalog_models()
+        estimate_items = [
+            infer_estimate_item_from_input(s["endpoint_id"], s["input"], models=catalog_models)
+            for s in specs
+        ]
         est = self._enforce_budget(estimate_items, override_budget=override_budget)
 
         submitted_jobs: List[Dict[str, Any]] = []
@@ -1097,8 +1345,14 @@ class FalStudioGateway:
             item_usd = float(item_est["estimated_usd"])
             item_source = item_est["pricing_source"]
 
+            schema_adaptations: List[str] = []
+            working_input = dict(spec["input"])
+            if adapt_input_to_schema:
+                in_fields = self._resolve_input_fields_for_adaptation(ep, catalog_models=catalog_models)
+                working_input, schema_adaptations = coerce_input_for_schema(working_input, in_fields)
+
             prepared_input, uploaded_inputs = self._prepare_input_payload(
-                spec["input"], auto_upload=auto_upload_local_files
+                working_input, auto_upload=auto_upload_local_files
             )
             sub = self.client.submit_queue(ep, prepared_input, webhook_url=spec["webhook_url"])
             request_id = str(sub.get("request_id") or "").strip()
@@ -1122,6 +1376,7 @@ class FalStudioGateway:
                     "label": spec["label"],
                     "queue_position": sub.get("queue_position"),
                     "uploaded_inputs": uploaded_inputs,
+                    "schema_adaptations": schema_adaptations,
                 },
             )
             self.ledger.record_entry(
@@ -1161,6 +1416,7 @@ class FalStudioGateway:
             "estimated_usd": job["estimated_usd"],
             "label": job.get("label"),
             "override_budget": override_budget,
+            "schema_adaptations": job.get("schema_adaptations") or [],
             "uploaded_inputs": job.get("uploaded_inputs") or [],
             "jobs": submitted_jobs,
         }
@@ -1294,7 +1550,8 @@ class FalStudioGateway:
 
             est_usd = saved.get("estimated_usd")
             if est_usd is None and ep:
-                est_usd = estimate_curated_item({"endpoint_id": ep})["estimated_usd"]
+                catalog_models, _ = self._get_catalog_models()
+                est_usd = estimate_curated_item({"endpoint_id": ep}, models=catalog_models)["estimated_usd"]
                 update_fields["estimated_usd"] = est_usd
 
             self.ledger.record_entry(

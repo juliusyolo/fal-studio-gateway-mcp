@@ -78,6 +78,10 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Fall back to curated 2026 SOTA catalog when unauthenticated or offline (default true).",
                 },
+                "refresh_registry": {
+                    "type": "boolean",
+                    "description": "Force an immediate refresh of the remote hot-updatable curated registry JSON (default false).",
+                },
             },
             "additionalProperties": False,
         },
@@ -200,6 +204,10 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Automatically upload local file paths found in media input fields to fal CDN (default true).",
                 },
+                "adapt_input_to_schema": {
+                    "type": "boolean",
+                    "description": "Automatically normalize input parameters (duration type/format, prompt/text, image_url/reference_image_urls, aspect_ratio/image_size) against the model's live OpenAPI 3.0 or curated schema (default true).",
+                },
                 "download_outputs": {
                     "type": "boolean",
                     "description": "Automatically download output media URLs atomically into output_dir (default true).",
@@ -288,6 +296,10 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "auto_upload_local_files": {
                     "type": "boolean",
                     "description": "Automatically upload local paths in media input fields to fal CDN (default true).",
+                },
+                "adapt_input_to_schema": {
+                    "type": "boolean",
+                    "description": "Automatically normalize input parameters against each endpoint's live OpenAPI 3.0 or curated schema (default true).",
                 },
                 "override_budget": {
                     "type": "boolean",
@@ -438,6 +450,7 @@ class FalStudioGatewayMCPServer:
                 limit=int(args.get("limit", 25)),
                 cursor=args.get("cursor"),
                 include_curated_fallback=bool(args.get("include_curated_fallback", True)),
+                refresh_registry=bool(args.get("refresh_registry", False)),
             )
         if name == "fal_model_schema":
             if not args.get("endpoint_id"):
@@ -462,6 +475,7 @@ class FalStudioGatewayMCPServer:
                 endpoint_id=str(args["endpoint_id"]),
                 input_payload=args["input"],
                 auto_upload_local_files=bool(args.get("auto_upload_local_files", True)),
+                adapt_input_to_schema=bool(args.get("adapt_input_to_schema", True)),
                 download_outputs=bool(args.get("download_outputs", True)),
                 output_dir=args.get("output_dir"),
                 sync_mode=bool(args.get("sync_mode", False)),
@@ -476,6 +490,7 @@ class FalStudioGatewayMCPServer:
                 input_payload=args.get("input"),
                 batch=args.get("batch"),
                 auto_upload_local_files=bool(args.get("auto_upload_local_files", True)),
+                adapt_input_to_schema=bool(args.get("adapt_input_to_schema", True)),
                 override_budget=bool(args.get("override_budget", False)),
                 label=args.get("label"),
                 webhook_url=args.get("webhook_url"),
