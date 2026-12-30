@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "updated_at": "2026-12-30T02:05:00Z",
+  "updated_at": "2026-12-30T02:30:00Z",
   "models": [
     {
       "endpoint_id": "fal-ai/veo3.1",
@@ -215,14 +215,14 @@
       "endpoint_id": "kling/v4/text-to-video",
       "display_name": "Kling v4 (Text-to-Video)",
       "category": "text-to-video",
-      "description": "Kling 4th-generation video model delivering fluid human motion, multi-shot coherence, and crisp cinematic rendering (tiered pricing: ~480p draft $0.066/s to 1080p $0.246/s; indicative mid-tier $0.14/s).",
+      "description": "Kling 4.0 text-to-video generating 3–30s video at 720p/1080p/4K with optional 10-bit HDR and per-shot prompts (official live API base $0.157/s).",
       "tags": [
         "sota-2026",
         "kling",
         "motion",
         "cinema"
       ],
-      "unit_price": 0.14,
+      "unit_price": 0.157,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 5.0,
@@ -276,14 +276,14 @@
       "endpoint_id": "kling/v4/image-to-video",
       "display_name": "Kling v4 (Image-to-Video)",
       "category": "image-to-video",
-      "description": "Animate reference imagery with Kling v4's expressive character motion, camera trajectories, and end-frame control (tiered pricing by resolution/audio; indicative mid-tier $0.14/s).",
+      "description": "Kling 4.0 image-to-video animating a starting frame into 3–30s video at 720p/1080p/4K with optional end frame and per-shot prompts (official live API base $0.157/s).",
       "tags": [
         "sota-2026",
         "kling",
         "i2v",
         "character-motion"
       ],
-      "unit_price": 0.14,
+      "unit_price": 0.157,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 5.0,
@@ -330,14 +330,14 @@
       "endpoint_id": "fal-ai/kling-video/v3/standard/image-to-video",
       "display_name": "Kling Video v3 Standard (Image-to-Video)",
       "category": "image-to-video",
-      "description": "Production workhorse Kling v3 Standard image-to-video model balancing strong visual fidelity with economical per-second cost.",
+      "description": "Production workhorse Kling v3 Standard image-to-video model (official live API rate $0.14/s).",
       "tags": [
         "kling",
         "i2v",
         "standard",
         "budget-friendly"
       ],
-      "unit_price": 0.08,
+      "unit_price": 0.14,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 5.0,
@@ -811,14 +811,14 @@
       "endpoint_id": "fal-ai/flux-2-pro/edit",
       "display_name": "FLUX.2 Pro Edit (Image-to-Image)",
       "category": "image-to-image",
-      "description": "Instruction-guided multi-image editing and restyling powered by FLUX.2 Pro with strong identity preservation.",
+      "description": "Black Forest Labs FLUX.2 Pro instruction-guided image editing and multi-image compositing (official live API rate $0.03/processed MP).",
       "tags": [
         "sota-2026",
         "flux",
         "editing",
         "multi-reference"
       ],
-      "unit_price": 0.05,
+      "unit_price": 0.03,
       "unit": "megapixel",
       "currency": "USD",
       "default_quantity": 1.0,
@@ -1102,7 +1102,7 @@
       "endpoint_id": "fal-ai/bytedance/omnihuman",
       "display_name": "ByteDance OmniHuman (Audio-Driven Full-Body Avatar)",
       "category": "avatar",
-      "description": "Generate lifelike talking and gesturing human videos from a single portrait or full-body photo and an audio clip.",
+      "description": "ByteDance OmniHuman expressive full-body talking avatar video generation from a single photo and speech audio (official live API rate $0.14/s).",
       "tags": [
         "sota-2026",
         "avatar",
@@ -1110,7 +1110,7 @@
         "full-body",
         "lipsync"
       ],
-      "unit_price": 0.16,
+      "unit_price": 0.14,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 5.0,
@@ -1525,7 +1525,7 @@
       "endpoint_id": "minimax/h3-max/text-to-video",
       "display_name": "MiniMax H3 Max (Text-to-Video + Audio)",
       "category": "text-to-video",
-      "description": "MiniMax H3 Max optimized cinema video generator up to 15s / 2K with native stereo audio (dialogue, score, ambience, foley); 480P ~$0.05/s, 768P ~$0.06/s, 2K ~$0.13/s.",
+      "description": "fal's post-trained MiniMax H3 Max text-to-video with strong prompt adherence, native audio, and high throughput (official live API base $0.05/s).",
       "tags": [
         "sota-2026",
         "minimax",
@@ -1533,7 +1533,7 @@
         "native-audio",
         "budget-friendly"
       ],
-      "unit_price": 0.06,
+      "unit_price": 0.05,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 6.0,
@@ -1590,7 +1590,7 @@
       "endpoint_id": "minimax/h3-max/image-to-video",
       "display_name": "MiniMax H3 Max (Image-to-Video + Audio)",
       "category": "image-to-video",
-      "description": "Animate keyframes into up to 15s cinematic clips with native stereo dialogue, score, and foley using fal-optimized MiniMax H3 Max (~$0.06/s at 768P).",
+      "description": "fal's post-trained MiniMax H3 Max image-to-video with strong prompt adherence and native audio (official live API base $0.05/s).",
       "tags": [
         "sota-2026",
         "minimax",
@@ -1598,7 +1598,7 @@
         "i2v",
         "native-audio"
       ],
-      "unit_price": 0.06,
+      "unit_price": 0.05,
       "unit": "second",
       "currency": "USD",
       "default_quantity": 6.0,
@@ -1985,6 +1985,1216 @@
             "webp"
           ],
           "description": "Output format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/text-to-video",
+      "display_name": "FLUX 3.1 Video (Text-to-Video + Audio, up to 4K)",
+      "category": "text-to-video",
+      "description": "Black Forest Labs' flagship FLUX 3.1 Video text-to-video model with native synchronized sound, 5–20s duration, and 720p to 4K (2160p) output ($0.09/s).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-video",
+        "black-forest-labs",
+        "native-audio",
+        "4k"
+      ],
+      "unit_price": 0.09,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene, subject, camera, and sound prompt."
+        },
+        {
+          "name": "duration",
+          "type": "any",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            15,
+            20
+          ],
+          "description": "Whole seconds (5–20) or 'auto'."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p",
+            "1440p",
+            "2160p"
+          ],
+          "description": "Output resolution (720p–4K)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "9:21"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "safety_tolerance",
+          "type": "integer",
+          "required": false,
+          "default": 2,
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Safety tolerance (0 strictest – 4 most permissive)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/image-to-video",
+      "display_name": "FLUX 3.1 Video (Image-to-Video + Audio, up to 4K)",
+      "category": "image-to-video",
+      "description": "Animate a starting image into FLUX 3.1 Video with native synchronized audio, 5–20s duration, and 720p to 4K output ($0.09/s).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-video",
+        "black-forest-labs",
+        "i2v",
+        "native-audio",
+        "4k"
+      ],
+      "unit_price": 0.09,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Action, camera, and sound prompt from the opening frame."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Opening frame image URL or local file path."
+        },
+        {
+          "name": "duration",
+          "type": "any",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            15,
+            20
+          ],
+          "description": "Whole seconds (5–20) or 'auto'."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p",
+            "1440p",
+            "2160p"
+          ],
+          "description": "Output resolution (720p–4K)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "9:21"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "safety_tolerance",
+          "type": "integer",
+          "required": false,
+          "default": 2,
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Safety tolerance (0–4)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/reference-to-video",
+      "display_name": "FLUX 3.1 Video (Reference-to-Video + Audio, up to 4K)",
+      "category": "image-to-video",
+      "description": "Multimodal Reference-to-Video with FLUX 3.1: guide video + audio generation with up to 8 combined reference images, video clips, and audio clips in 720p–4K ($0.0975/s).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-video",
+        "black-forest-labs",
+        "r2v",
+        "multi-reference",
+        "4k"
+      ],
+      "unit_price": 0.0975,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Prompt citing references as 'image 1', 'video 1', 'audio 1'."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": false,
+          "description": "Reference image URLs/paths (total refs across image/video/audio: 1–8)."
+        },
+        {
+          "name": "video_urls",
+          "type": "array",
+          "required": false,
+          "description": "Reference MP4 video URLs/paths for motion or editing."
+        },
+        {
+          "name": "audio_urls",
+          "type": "array",
+          "required": false,
+          "description": "Reference audio URLs/paths for voice/sound."
+        },
+        {
+          "name": "duration",
+          "type": "any",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            15,
+            20
+          ],
+          "description": "Whole seconds (5–20) or 'auto'."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p",
+            "1440p",
+            "2160p"
+          ],
+          "description": "Output resolution (720p–4K)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "9:21"
+          ],
+          "description": "Output aspect ratio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/text-to-image",
+      "display_name": "FLUX 3.1 Image (Text-to-Image, 1K/2K/4K)",
+      "category": "text-to-image",
+      "description": "Black Forest Labs' flagship FLUX 3.1 Image model generating 1K, 2K, and 4K visuals with bounding-box layout control, lifelike textures, and sharp typography ($0.0225/image).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-image",
+        "black-forest-labs",
+        "typography",
+        "4k"
+      ],
+      "unit_price": 0.0225,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the image."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1k",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "description": "Output resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "3:2",
+            "7:5",
+            "4:3",
+            "5:4",
+            "1:1",
+            "4:5",
+            "3:4",
+            "5:7",
+            "2:3",
+            "9:16",
+            "1:2"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "description": "Image format."
+        },
+        {
+          "name": "bounding_boxes",
+          "type": "array",
+          "required": false,
+          "description": "Optional layout boxes mapped to <label> tags in prompt."
+        },
+        {
+          "name": "enable_prompt_expansion",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Expand prompt automatically."
+        },
+        {
+          "name": "safety_tolerance",
+          "type": "integer",
+          "required": false,
+          "default": 2,
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Safety tolerance (0–4)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/edit-image",
+      "display_name": "FLUX 3.1 Image Edit (Multi-Ref up to 10 Images)",
+      "category": "image-to-image",
+      "description": "FLUX 3.1 Image Edit performs surgical local edits and maintains subject/product consistency across up to 10 reference images at 1K–4K ($0.0225/image).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-image",
+        "black-forest-labs",
+        "multi-reference",
+        "edit"
+      ],
+      "unit_price": 0.0225,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Editing or composition instruction."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": true,
+          "description": "Reference image URLs/paths (image 1 through image 10)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1k",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "description": "Output resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "3:2",
+            "7:5",
+            "4:3",
+            "5:4",
+            "1:1",
+            "4:5",
+            "3:4",
+            "5:7",
+            "2:3",
+            "9:16",
+            "1:2"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "description": "Image format."
+        },
+        {
+          "name": "bounding_boxes",
+          "type": "array",
+          "required": false,
+          "description": "Optional layout bounding boxes for moving/placing objects."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "display_name": "FLUX 3.1 Image Fast (High-Volume 1K/2K/4K)",
+      "category": "text-to-image",
+      "description": "Fast, lower-cost FLUX 3.1 Image mode for high-volume creative iteration at 1K–4K with layout and typography control ($0.01125/image).",
+      "tags": [
+        "sota-2026",
+        "flux-3.1-image",
+        "fast",
+        "budget-friendly",
+        "4k"
+      ],
+      "unit_price": 0.01125,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the image."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1k",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "description": "Output resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "21:9",
+            "2:1",
+            "16:9",
+            "3:2",
+            "7:5",
+            "4:3",
+            "5:4",
+            "1:1",
+            "4:5",
+            "3:4",
+            "5:7",
+            "2:3",
+            "9:16",
+            "1:2"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "jpeg",
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "description": "Image format."
+        },
+        {
+          "name": "bounding_boxes",
+          "type": "array",
+          "required": false,
+          "description": "Optional layout bounding boxes."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "blackforestlabs/flux-3/klein/text-to-image",
+      "display_name": "FLUX.3 Klein (Ultra-Cheap Native 4K T2I)",
+      "category": "text-to-image",
+      "description": "Ultra-economical FLUX.3 Klein image generator with reproducible seeds, bounding-box layout control, and native up to 4096px output ($0.009/MP).",
+      "tags": [
+        "sota-2026",
+        "flux",
+        "klein",
+        "budget-friendly",
+        "typography"
+      ],
+      "unit_price": 0.009,
+      "unit": "megapixel",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Detailed text prompt."
+        },
+        {
+          "name": "image_size",
+          "type": "string",
+          "required": false,
+          "default": "square_hd",
+          "description": "Preset or {width, height} (256–4096px per side)."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Number of images (1–4)."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Output image format."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional reproducibility seed."
+        },
+        {
+          "name": "bounding_boxes",
+          "type": "array",
+          "required": false,
+          "description": "Optional layout bounding boxes."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-3",
+      "display_name": "Google Nano Banana 3 (Text-to-Image, up to 8K & Transparent RGBA)",
+      "category": "text-to-image",
+      "description": "Google Nano Banana 3 flagship image generator supporting up to 8K output, true transparent RGBA backgrounds, extreme aspect ratios (8:1), and thinking_level control (fal tiered unit billing; indicative ~$0.12/1K image).",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana-3",
+        "8k",
+        "transparent-background",
+        "typography"
+      ],
+      "unit_price": 0.12,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the image."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ],
+          "description": "Resolution tier (1K–8K)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "description": "Aspect ratio (supports up to 8:1 / 1:8 or 'auto')."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "transparent",
+            "opaque"
+          ],
+          "description": "Background transparency mode (transparent -> true RGBA PNG)."
+        },
+        {
+          "name": "thinking_level",
+          "type": "string",
+          "required": false,
+          "default": "medium",
+          "description": "Reasoning depth before generation."
+        },
+        {
+          "name": "num_images",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Number of images (1–4)."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Output format."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-3/edit",
+      "display_name": "Google Nano Banana 3 Edit (Multi-Turn, Mask, PDF/Video Context, up to 8K)",
+      "category": "image-to-image",
+      "description": "Google Nano Banana 3 Edit for consistent multi-turn image editing, lossless mask inpainting, transparent RGBA output, and optional video/PDF context up to 8K (fal tiered unit billing; indicative ~$0.12/1K image).",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana-3",
+        "edit",
+        "transparent-background",
+        "8k"
+      ],
+      "unit_price": 0.12,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Image editing instruction."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": false,
+          "description": "Reference image URLs/paths (image_urls[0] is base image when mask_url is provided)."
+        },
+        {
+          "name": "mask_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional binary PNG mask (white=edit, black=preserve)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ],
+          "description": "Resolution tier (1K–8K)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "description": "Aspect ratio."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "transparent",
+            "opaque"
+          ],
+          "description": "Background transparency mode."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "description": "Output format."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-3/layer-decomposition",
+      "display_name": "Google Nano Banana 3 Layer Decomposition (3–6 Aligned RGBA PNG Layers)",
+      "category": "image-to-image",
+      "description": "Decompose any image into 3–6 spatially aligned PNG layers (clean inpainted background + transparent foreground layers) ready for motion graphics and compositing (fal tiered unit billing).",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana-3",
+        "layers",
+        "compositing",
+        "transparent-background"
+      ],
+      "unit_price": 0.15,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Input image URL or local path to decompose."
+        },
+        {
+          "name": "num_layers",
+          "type": "integer",
+          "required": false,
+          "default": 4,
+          "minimum": 3,
+          "maximum": 6,
+          "description": "Number of layers (3–6)."
+        },
+        {
+          "name": "layers",
+          "type": "array",
+          "required": false,
+          "description": "Optional ordered layer descriptions (Layer 0 = background)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "2K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ],
+          "description": "Output layer resolution."
+        },
+        {
+          "name": "thinking_level",
+          "type": "string",
+          "required": false,
+          "default": "high",
+          "description": "Reasoning depth ('high' recommended for tight registration)."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Optional extra decomposition instructions."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-3/svg-layering",
+      "display_name": "Google Nano Banana 3 SVG Layering (Editable Layered Vector Graphics)",
+      "category": "image-to-image",
+      "description": "Generate layered SVG vector graphics with independently editable text and visual elements, optionally guided by up to 14 reference images (fal tiered unit billing).",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana-3",
+        "svg",
+        "vector-graphics",
+        "graphic-design"
+      ],
+      "unit_price": 0.15,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the layered SVG graphic."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": false,
+          "description": "Optional up to 14 reference image URLs/paths."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ],
+          "description": "Preview resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "description": "Aspect ratio of SVG and preview."
+        },
+        {
+          "name": "thinking_level",
+          "type": "string",
+          "required": false,
+          "default": "medium",
+          "description": "Reasoning depth."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "minimax/h3-max-turbo/text-to-video",
+      "display_name": "MiniMax H3 Max Turbo (Ultra-Low-Cost Text-to-Video + Audio)",
+      "category": "text-to-video",
+      "description": "High-throughput MiniMax H3 Max Turbo generating 1–15s video with native or pinned target audio at 480P/768P/1080P for just $0.025/s.",
+      "tags": [
+        "sota-2026",
+        "minimax",
+        "h3-max",
+        "turbo",
+        "budget-friendly",
+        "native-audio"
+      ],
+      "unit_price": 0.025,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt for video generation."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 15,
+          "description": "Duration in seconds (1–15)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "768P",
+          "enum": [
+            "480P",
+            "768P",
+            "1080P"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "description": "Aspect ratio."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Include synchronized generated audio."
+        },
+        {
+          "name": "target_audio_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional audio clip (>=2s) to pin as the soundtrack."
+        },
+        {
+          "name": "prompt_expansion_mode",
+          "type": "string",
+          "required": false,
+          "default": "balanced",
+          "enum": [
+            "disabled",
+            "balanced",
+            "quality"
+          ],
+          "description": "Prompt rewrite effort."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "required": false,
+          "description": "Optional random seed."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "minimax/h3-max/reference-to-video",
+      "display_name": "MiniMax H3 Max (Multimodal Reference-to-Video + First/Mid/End Frames)",
+      "category": "image-to-video",
+      "description": "MiniMax H3 Max Reference-to-Video supporting up to 12 combined image/video/audio references plus optional first, middle, and end keyframe control (1–15s, $0.05/s).",
+      "tags": [
+        "sota-2026",
+        "minimax",
+        "h3-max",
+        "r2v",
+        "multi-reference",
+        "native-audio"
+      ],
+      "unit_price": 0.05,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Prompt referencing Image 1, Video 1, Audio 1, etc."
+        },
+        {
+          "name": "reference_image_urls",
+          "type": "array",
+          "required": false,
+          "description": "Subject/style reference image URLs/paths."
+        },
+        {
+          "name": "reference_video_urls",
+          "type": "array",
+          "required": false,
+          "description": "Motion/reference video URLs/paths (2–15s each)."
+        },
+        {
+          "name": "reference_audio_urls",
+          "type": "array",
+          "required": false,
+          "description": "Reference audio URLs/paths (2–15s each)."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional exact first-frame image."
+        },
+        {
+          "name": "end_image_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional exact end-frame image."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 15,
+          "description": "Duration in seconds (1–15)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "768P",
+          "enum": [
+            "480P",
+            "768P",
+            "1080P"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "adaptive",
+          "enum": [
+            "adaptive",
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "description": "Aspect ratio."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized audio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4/flash/text-to-video",
+      "display_name": "Kling 4.0 Flash (Fast 720p Text-to-Video + Audio, 3–20s)",
+      "category": "text-to-video",
+      "description": "Fast, economical Kling 4.0 Flash text-to-video at 720p with native audio and 3–20s clip duration ($0.094/s).",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "v4",
+        "flash",
+        "budget-friendly",
+        "native-audio"
+      ],
+      "unit_price": 0.094,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt for video generation."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 3,
+          "maximum": 20,
+          "description": "Duration in seconds (3–20)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ],
+          "description": "Aspect ratio."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p"
+          ],
+          "description": "Output resolution (720p)."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4/flash/image-to-video",
+      "display_name": "Kling 4.0 Flash (Fast 720p Image-to-Video + Audio, 3–20s)",
+      "category": "image-to-video",
+      "description": "Fast, economical Kling 4.0 Flash image-to-video animating a start frame into 3–20s 720p video with native audio ($0.094/s).",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "v4",
+        "flash",
+        "i2v",
+        "native-audio"
+      ],
+      "unit_price": 0.094,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 5.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "start_image_url",
+          "type": "string",
+          "required": true,
+          "description": "First frame image URL or local path."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": false,
+          "description": "Optional motion/shot prompt."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 3,
+          "maximum": 20,
+          "description": "Duration in seconds (3–20)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p"
+          ],
+          "description": "Output resolution (720p)."
         }
       ]
     }
