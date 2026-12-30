@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "updated_at": "2026-12-29T10:45:00Z",
+  "updated_at": "2026-12-30T02:05:00Z",
   "models": [
     {
       "endpoint_id": "fal-ai/veo3.1",
@@ -215,7 +215,7 @@
       "endpoint_id": "kling/v4/text-to-video",
       "display_name": "Kling v4 (Text-to-Video)",
       "category": "text-to-video",
-      "description": "Kling 4th-generation video model delivering fluid human motion, multi-shot coherence, and crisp cinematic rendering.",
+      "description": "Kling 4th-generation video model delivering fluid human motion, multi-shot coherence, and crisp cinematic rendering (tiered pricing: ~480p draft $0.066/s to 1080p $0.246/s; indicative mid-tier $0.14/s).",
       "tags": [
         "sota-2026",
         "kling",
@@ -276,7 +276,7 @@
       "endpoint_id": "kling/v4/image-to-video",
       "display_name": "Kling v4 (Image-to-Video)",
       "category": "image-to-video",
-      "description": "Animate reference imagery with Kling v4's expressive character motion, camera trajectories, and end-frame control.",
+      "description": "Animate reference imagery with Kling v4's expressive character motion, camera trajectories, and end-frame control (tiered pricing by resolution/audio; indicative mid-tier $0.14/s).",
       "tags": [
         "sota-2026",
         "kling",
@@ -746,7 +746,7 @@
       "endpoint_id": "fal-ai/flux-2-pro",
       "display_name": "FLUX.2 Pro (Text-to-Image)",
       "category": "text-to-image",
-      "description": "Black Forest Labs FLUX.2 Pro flagship text-to-image model with studio photorealism, sharp typography, and prompt fidelity.",
+      "description": "Black Forest Labs FLUX.2 Pro flagship text-to-image model with studio photorealism, sharp typography, and prompt fidelity ($0.03/MP).",
       "tags": [
         "sota-2026",
         "flux",
@@ -754,7 +754,7 @@
         "typography",
         "flagship"
       ],
-      "unit_price": 0.045,
+      "unit_price": 0.03,
       "unit": "megapixel",
       "currency": "USD",
       "default_quantity": 1.0,
@@ -1364,6 +1364,627 @@
           "required": false,
           "default": true,
           "description": "Use automatic segmentation masks for subject focus."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/veo3.1/lite",
+      "display_name": "Google Veo 3.1 Lite (Text-to-Video)",
+      "category": "text-to-video",
+      "description": "Ultra-economical Google Veo 3.1 Lite text-to-video model (720p $0.03/s no-audio or $0.05/s with audio; 1080p $0.05–$0.08/s) ideal for high-volume storyboarding and rapid A/B testing.",
+      "tags": [
+        "sota-2026",
+        "veo",
+        "lite",
+        "budget-friendly",
+        "native-audio"
+      ],
+      "unit_price": 0.05,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 6.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene, camera, lighting, and audio prompt."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "8s",
+          "enum": [
+            "4s",
+            "6s",
+            "8s"
+          ],
+          "description": "Clip duration."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized native audio."
+        },
+        {
+          "name": "negative_prompt",
+          "type": "string",
+          "required": false,
+          "description": "Elements to avoid."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "fal-ai/veo3.1/lite/image-to-video",
+      "display_name": "Google Veo 3.1 Lite (Image-to-Video)",
+      "category": "image-to-video",
+      "description": "Low-cost Google Veo 3.1 Lite image-to-video endpoint (720p $0.03–$0.05/s, 1080p $0.05–$0.08/s) with optional synchronized audio for fast keyframe animation.",
+      "tags": [
+        "sota-2026",
+        "veo",
+        "lite",
+        "i2v",
+        "budget-friendly",
+        "native-audio"
+      ],
+      "unit_price": 0.05,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 6.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Motion, camera, and audio direction from the starting frame."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Starting reference image URL or local file path."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "enum": [
+            "auto",
+            "16:9",
+            "9:16"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "required": false,
+          "default": "8s",
+          "enum": [
+            "4s",
+            "6s",
+            "8s"
+          ],
+          "description": "Clip duration."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "720p",
+          "enum": [
+            "720p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Generate synchronized audio."
+        },
+        {
+          "name": "negative_prompt",
+          "type": "string",
+          "required": false,
+          "description": "Elements to avoid."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "minimax/h3-max/text-to-video",
+      "display_name": "MiniMax H3 Max (Text-to-Video + Audio)",
+      "category": "text-to-video",
+      "description": "MiniMax H3 Max optimized cinema video generator up to 15s / 2K with native stereo audio (dialogue, score, ambience, foley); 480P ~$0.05/s, 768P ~$0.06/s, 2K ~$0.13/s.",
+      "tags": [
+        "sota-2026",
+        "minimax",
+        "h3-max",
+        "native-audio",
+        "budget-friendly"
+      ],
+      "unit_price": 0.06,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 6.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene, motion, and audio prompt."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 6,
+          "minimum": 5,
+          "maximum": 15,
+          "description": "Duration in integer seconds (5–15)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "768P",
+          "enum": [
+            "480P",
+            "768P"
+          ],
+          "description": "Output resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9"
+          ],
+          "description": "Video aspect ratio."
+        },
+        {
+          "name": "prompt_expansion_mode",
+          "type": "string",
+          "required": false,
+          "default": "balanced",
+          "description": "Automatic prompt expansion mode."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "minimax/h3-max/image-to-video",
+      "display_name": "MiniMax H3 Max (Image-to-Video + Audio)",
+      "category": "image-to-video",
+      "description": "Animate keyframes into up to 15s cinematic clips with native stereo dialogue, score, and foley using fal-optimized MiniMax H3 Max (~$0.06/s at 768P).",
+      "tags": [
+        "sota-2026",
+        "minimax",
+        "h3-max",
+        "i2v",
+        "native-audio"
+      ],
+      "unit_price": 0.06,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 6.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Motion, camera, and audio direction."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Starting reference keyframe URL or local file path."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 6,
+          "minimum": 5,
+          "maximum": 15,
+          "description": "Duration in integer seconds (5–15)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "768P",
+          "enum": [
+            "480P",
+            "768P"
+          ],
+          "description": "Output resolution tier."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9"
+          ],
+          "description": "Video aspect ratio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4.5-preview/text-to-video",
+      "display_name": "Kling 4.5 Preview (Text-to-Video, up to 45s)",
+      "category": "text-to-video",
+      "description": "Kuaishou Kling 4.5 Preview single-pass cinema generator supporting 3–45s continuous shots with native audio (~$0.066/s 480p draft, ~$0.246/s 1080p final).",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "long-shot",
+        "native-audio",
+        "1080p"
+      ],
+      "unit_price": 0.246,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 10.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene, camera, and multi-beat storytelling prompt."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "minimum": 3,
+          "maximum": 45,
+          "description": "Clip duration in integer seconds (3–45)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1080p",
+          "enum": [
+            "480p",
+            "1080p"
+          ],
+          "description": "Output resolution (480p draft or 1080p)."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ],
+          "description": "Aspect ratio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4.5-preview/image-to-video",
+      "display_name": "Kling 4.5 Preview (Image-to-Video, up to 45s)",
+      "category": "image-to-video",
+      "description": "Animate start/end keyframes into 3–45s 1080p cinema clips with native audio and strong spatial physics using Kling 4.5 Preview (~$0.066/s draft, ~$0.246/s 1080p).",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "i2v",
+        "long-shot",
+        "native-audio",
+        "1080p"
+      ],
+      "unit_price": 0.246,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 10.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Motion and camera trajectory prompt."
+        },
+        {
+          "name": "image_url",
+          "type": "string",
+          "required": true,
+          "description": "Starting keyframe URL or local file path."
+        },
+        {
+          "name": "tail_image_url",
+          "type": "string",
+          "required": false,
+          "description": "Optional end keyframe URL or local file path."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "minimum": 3,
+          "maximum": 45,
+          "description": "Clip duration in integer seconds (3–45)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1080p",
+          "enum": [
+            "480p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ],
+          "description": "Aspect ratio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "kling/v4.5-preview/reference-to-video",
+      "display_name": "Kling 4.5 Preview (Reference-to-Video, up to 9 Refs)",
+      "category": "image-to-video",
+      "description": "Multi-reference video generation with up to 9 character/style reference images and 3–45s single-pass 1080p output with native audio.",
+      "tags": [
+        "sota-2026",
+        "kling",
+        "r2v",
+        "multi-reference",
+        "native-audio",
+        "1080p"
+      ],
+      "unit_price": 0.246,
+      "unit": "second",
+      "currency": "USD",
+      "default_quantity": 10.0,
+      "fast_sync": false,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Scene prompt referencing characters/objects from image_urls."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": true,
+          "description": "Up to 9 reference image URLs or local paths."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "minimum": 3,
+          "maximum": 45,
+          "description": "Clip duration in integer seconds (3–45)."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1080p",
+          "enum": [
+            "480p",
+            "1080p"
+          ],
+          "description": "Output resolution."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ],
+          "description": "Aspect ratio."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-2.1",
+      "display_name": "Google Nano Banana 2.1 (Text-to-Image, up to 4K)",
+      "category": "text-to-image",
+      "description": "Google Flash-architecture image generator delivering rapid 1K/2K/4K commercial design visuals, clean typography, and reasoning-guided layout.",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana",
+        "4k",
+        "design",
+        "typography"
+      ],
+      "unit_price": 0.08,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Detailed image generation prompt."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "4:5"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "description": "Target image resolution."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ],
+          "description": "Output format."
+        },
+        {
+          "name": "thinking_level",
+          "type": "string",
+          "required": false,
+          "description": "Optional layout reasoning effort level."
+        }
+      ]
+    },
+    {
+      "endpoint_id": "google/nano-banana-2.1/edit",
+      "display_name": "Google Nano Banana 2.1 Edit (Multi-Ref, up to 14 Images)",
+      "category": "image-to-image",
+      "description": "Instruction-guided multi-image compositing & localized editing supporting up to 14 reference images, up to 5 consistent characters, and native 4K output.",
+      "tags": [
+        "sota-2026",
+        "google",
+        "nano-banana",
+        "editing",
+        "multi-reference",
+        "4k"
+      ],
+      "unit_price": 0.08,
+      "unit": "image",
+      "currency": "USD",
+      "default_quantity": 1.0,
+      "fast_sync": true,
+      "input_fields": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "description": "Editing or compositing instruction referencing the input images."
+        },
+        {
+          "name": "image_urls",
+          "type": "array",
+          "required": true,
+          "description": "Up to 14 reference image URLs or local paths."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "default": "16:9",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "4:5"
+          ],
+          "description": "Output aspect ratio."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "default": "1K",
+          "enum": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "description": "Target output resolution."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "default": "png",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ],
+          "description": "Output format."
         }
       ]
     }
